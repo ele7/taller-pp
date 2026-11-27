@@ -58,6 +58,7 @@
   <a href="#trabajos">{% if request.user|puede_ver_costos %}Costos y repuestos{% else %}Trabajos y repuestos{% endif %}</a>
   <a href="#presupuesto">Presupuestos</a>
   <a href="#historial">Historial</a>
+  <a href="#facturacion">Facturación</a>
 </nav>
 </div>
 <div id="resumen" data-ot-panel>
@@ -309,6 +310,46 @@
   {% for doc in ot.documentos.all %}<p><a href="{% url 'taller:documento' doc.codigo %}">{{ doc.get_tipo_display }} · Versión {{ doc.version }} · {{ doc.creado|date:"d-m-Y H:i" }}</a></p>{% empty %}<p class="suave">Sin documentos emitidos.</p>{% endfor %}
 </section>
 </div>
+</div>
+<div class="ot-dos" id="facturacion" data-ot-panel>
+<section class="tarjeta">
+  <h2>Facturación</h2>
+  {% if factura %}
+  <dl class="ot-datos-clave">
+    <div><dt>N° de factura</dt><dd>{{ factura.numero }}</dd></div>
+    <div><dt>Fecha</dt><dd>{{ factura.fecha|date:"d-m-Y" }}</dd></div>
+    {% if factura.notas %}<div><dt>Notas</dt><dd>{{ factura.notas|linebreaksbr }}</dd></div>{% endif %}
+  </dl>
+  {% else %}
+  <p class="suave">Aún no se ha registrado la factura de esta OT.</p>
+  {% endif %}
+  <details class="plegable no-print" {% if not factura %}open{% endif %}>
+    <summary>{% if factura %}Editar factura{% else %}Registrar factura{% endif %}</summary>
+    <form method="post" action="{% url 'taller:factura_ot' ot.numero %}">
+      {% csrf_token %}
+      {% include "taller/parciales/_campo.html" with campo=factura_form.numero %}
+      {% include "taller/parciales/_campo.html" with campo=factura_form.fecha %}
+      {% include "taller/parciales/_campo.html" with campo=factura_form.notas %}
+      <button type="submit" class="btn">{% if factura %}Actualizar factura{% else %}Guardar y marcar facturada{% endif %}</button>
+    </form>
+  </details>
+</section>
+<section class="tarjeta no-print">
+  <h2>Estado de facturación</h2>
+  {% if ot.estado == 'facturada' %}
+    <p><span class="chip facturada">Facturada</span></p>
+    <p class="suave">Esta OT ha sido facturada.</p>
+  {% elif ot.estado == 'entregada' %}
+    <p class="suave">La OT está entregada. Registra la factura para completar el proceso.</p>
+    <form method="post" action="{% url 'taller:ot_estado' ot.numero %}">
+      {% csrf_token %}
+      <input type="hidden" name="estado" value="facturada">
+      <button type="submit" class="primario">Marcar como facturada (sin datos de factura)</button>
+    </form>
+  {% else %}
+    <p class="suave">La facturación estará disponible cuando la OT sea entregada.</p>
+  {% endif %}
+</section>
 </div>
 <script src="{% static 'taller/ot-detalle.js' %}" defer></script>
 {% endblock %}

@@ -282,8 +282,10 @@ details.plegable summary {
 .chip.presupuestada { background: #fef3c7; color: #8a5200; }
 .chip.aprobada      { background: #dcfce7; color: #14532d; }
 .chip.rechazada     { background: #fee2e2; color: #911a1a; }
+.chip.en_proceso    { background: #fff7ed; color: #9a3412; }
 .chip.lista         { background: #ede9fe; color: #4c1d95; }
 .chip.entregada     { background: #e2e8f0; color: #334155; }
+.chip.facturada     { background: #d1fae5; color: #065f46; }
 
 .filtros {
   display: flex;

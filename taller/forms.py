@@ -14,6 +14,7 @@ from .models import (
     CondicionIngreso,
     FallaFrecuente,
     CostoAdicionalOT,
+    FacturaOT,
     ItemOT,
     LineaOT,
     Maquina,
@@ -83,6 +84,16 @@ class AjustesOTForm(forms.ModelForm):
 
     def clean_descuento(self):
         return self.cleaned_data["descuento"] or 0
+
+
+class FacturaOTForm(forms.ModelForm):
+    class Meta:
+        model = FacturaOT
+        fields = ("numero", "fecha", "notas")
+        widgets = {
+            "fecha": forms.DateInput(attrs={"type": "date"}),
+            "notas": forms.Textarea(attrs={"rows": 2}),
+        }
 
 
 class ClienteForm(forms.Form):

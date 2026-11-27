@@ -3,7 +3,7 @@
 {% block titulo %}Resumen del taller{% endblock %}
 {% block atributos_body %} class="pagina-resumen"{% endblock %}
 {% block estilos_modulo %}
-<link rel="stylesheet" href="{% static 'taller/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'taller/dashboard.css' %}?v=4">
 <link rel="stylesheet" href="{% static 'taller/moderno.css' %}?v=efectos">
 {% endblock %}
 {% block contenido %}
@@ -48,8 +48,8 @@
             <li title="{{ mes.etiqueta }} · Venta {{ mes.venta|pesos }} · Costo {{ mes.costo|pesos }}">
               <span class="solo-lectores">Venta {{ mes.venta|pesos }}, costo {{ mes.costo|pesos }}</span>
               <div class="rd-par" aria-hidden="true">
-                <span style="--altura:{{ mes.alto_venta }}%"></span>
-                <span style="--altura:{{ mes.alto_costo }}%"></span>
+                <span style="--altura:{{ mes.alto_venta }}%" data-valor="{{ mes.venta_corto }}"></span>
+                <span style="--altura:{{ mes.alto_costo }}%" data-valor="{{ mes.costo_corto }}"></span>
               </div>
               <span class="rd-mes-et">{{ mes.etiqueta }}</span>
             </li>

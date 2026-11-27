@@ -371,8 +371,10 @@ class EstadoOT(models.TextChoices):
     PRESUPUESTADA = "presupuestada", "Presupuestada"
     APROBADA = "aprobada", "Aprobada"
     RECHAZADA = "rechazada", "Rechazada"
+    EN_PROCESO = "en_proceso", "En proceso"
     LISTA = "lista", "Lista para retiro"
     ENTREGADA = "entregada", "Entregada"
+    FACTURADA = "facturada", "Facturada"
 
 
 class OT(models.Model):
@@ -752,6 +754,23 @@ class DocumentoOT(models.Model):
         if not self._state.adding:
             raise ValidationError("Un documento emitido no se modifica. Emite una nueva versión.")
         return super().save(*args, **kwargs)
+
+
+class FacturaOT(models.Model):
+    """Registro de facturación para una OT entregada."""
+
+    ot = models.OneToOneField(OT, on_delete=models.PROTECT, related_name="factura")
+    numero = models.CharField(max_length=40, verbose_name="N° de factura")
+    fecha = models.DateField(verbose_name="Fecha de factura")
+    notas = models.TextField(blank=True, verbose_name="Notas")
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "factura"
+        verbose_name_plural = "facturas"
+
+    def __str__(self):
+        return f"Factura {self.numero} · {self.ot}"
 
 
 from .models_evento_estado import EventoEstado  # noqa: E402,F401

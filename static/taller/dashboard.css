@@ -73,7 +73,26 @@
 .rd-recibida { --etapa: #598b9d; }
 .rd-presupuestada { --etapa: #9a651e; }
 .rd-aprobada { --etapa: #1d4d65; }
+.rd-en_proceso { --etapa: #c05621; }
 .rd-lista { --etapa: #377b6c; }
+.rd-facturada { --etapa: #065f46; }
+.rd-meses li { overflow: visible; }
+.rd-par { overflow: visible; padding-top: 1.4rem; box-sizing: border-box; }
+.rd-par span { position: relative; }
+.rd-par span[data-valor]::after {
+  content: attr(data-valor);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: .2rem;
+  font-size: .68rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--rd-azul);
+  line-height: 1;
+}
+.rd-par span[data-valor] + span[data-valor]::after { color: #2a9d8f; }
 .rd-distribucion { display: grid; gap: .7rem; margin: 1rem 0 0; }
 .rd-distribucion li { display: grid; grid-template-columns: 1fr auto; gap: .25rem .5rem; font-size: .83rem; }
 .rd-distribucion a { color: var(--rd-tinta); text-decoration: none; }

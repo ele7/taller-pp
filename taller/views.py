@@ -30,6 +30,7 @@ from .forms import (
     AjustesOTForm,
     AplicarPackForm,
     EmitirDocumentoForm,
+    FacturaOTForm,
     FotoRecepcionForm,
     FallaFrecuenteForm,
     CostosLineasFormSet,
@@ -54,6 +55,7 @@ from .models import (
     EnlaceRecepcion,
     EventoEstado,
     EstadoOT,
+    FacturaOT,
     FallaFrecuente,
     FotoRecepcion,
     ItemOT,
@@ -201,7 +203,7 @@ def ot_lista(request, template_name="taller/ot/ot_lista.html"):
     for ot in pagina:
         ot.rentabilidad = resumen_rentabilidad(ot)
         dias = (hoy - ot.fecha_recepcion).days
-        ot.antiguedad = ("Hoy" if dias == 0 else f"Hace {dias} día{'s' if dias != 1 else ''}") if dias >= 0 and ot.estado != EstadoOT.ENTREGADA else ""
+        ot.antiguedad = ("Hoy" if dias == 0 else f"Hace {dias} día{'s' if dias != 1 else ''}") if dias >= 0 and ot.estado not in (EstadoOT.ENTREGADA, EstadoOT.FACTURADA) else ""
         if ot.estado == EstadoOT.LISTA:
             ot.mensaje_retiro = _mensaje_retiro(ot)
     enlaces_vistas = {}
@@ -233,7 +235,7 @@ def ot_lista(request, template_name="taller/ot/ot_lista.html"):
             "conteos": [(v, t, por_estado.get(v, 0)) for v, t in EstadoOT.choices],
             "total_ots": total,
             "abiertas": sum(
-                n for e, n in por_estado.items() if e != EstadoOT.ENTREGADA
+                n for e, n in por_estado.items() if e not in (EstadoOT.ENTREGADA, EstadoOT.FACTURADA)
             ),
         },
     )
@@ -286,7 +288,7 @@ def ot_detalle(request, numero):
     recientes.sort(key=lambda evento: evento["fecha"], reverse=True)
     fechas = {evento.estado_nuevo: evento.fecha for evento in eventos}
     flujo = [EstadoOT.RECIBIDA, EstadoOT.PRESUPUESTADA, EstadoOT.APROBADA,
-             EstadoOT.LISTA, EstadoOT.ENTREGADA]
+             EstadoOT.EN_PROCESO, EstadoOT.LISTA, EstadoOT.ENTREGADA, EstadoOT.FACTURADA]
     if ot.estado == EstadoOT.RECHAZADA or EstadoOT.RECHAZADA in fechas:
         flujo.insert(3, EstadoOT.RECHAZADA)
     hitos = [
@@ -301,9 +303,12 @@ def ot_detalle(request, numero):
     pasos = {
         EstadoOT.RECIBIDA: (EstadoOT.PRESUPUESTADA, "Marcar presupuestada"),
         EstadoOT.PRESUPUESTADA: (EstadoOT.APROBADA, "Marcar aprobada"),
-        EstadoOT.APROBADA: (EstadoOT.LISTA, "Marcar lista para retiro"),
+        EstadoOT.APROBADA: (EstadoOT.EN_PROCESO, "Marcar en proceso"),
+        EstadoOT.EN_PROCESO: (EstadoOT.LISTA, "Marcar lista para retiro"),
         EstadoOT.LISTA: (EstadoOT.ENTREGADA, "Marcar entregada"),
+        EstadoOT.ENTREGADA: (EstadoOT.FACTURADA, "Marcar facturada"),
     }
+    factura = FacturaOT.objects.filter(ot=ot).first()
     return render(
         request,
         "taller/ot/ot_detalle.html",
@@ -314,7 +319,8 @@ def ot_detalle(request, numero):
          "hitos": hitos, "dias_taller": dias, "eventos": recientes[:10],
          "notas": ot.notas_internas.select_related("autor")[:15],
          "tecnicos": get_user_model().objects.filter(is_active=True).order_by("username"),
-         "paso": pasos.get(ot.estado), "mensaje_retiro": _mensaje_retiro(ot) if ot.estado == EstadoOT.LISTA else ""},
+         "paso": pasos.get(ot.estado), "mensaje_retiro": _mensaje_retiro(ot) if ot.estado == EstadoOT.LISTA else "",
+         "factura": factura, "factura_form": FacturaOTForm(instance=factura)},
     )
 
 
@@ -407,6 +413,28 @@ def ot_estado(request, numero):
             consulta = urlencode({"text": _mensaje_retiro(ot)})
             return redirect(f"https://wa.me/{ot.cliente.telefono_whatsapp}?{consulta}")
     return redirect(ot)
+
+
+@login_required
+@require_POST
+def factura_ot(request, numero):
+    """Registra o actualiza la factura de una OT y la marca como facturada."""
+    ot = get_object_or_404(OT, numero=numero)
+    factura = FacturaOT.objects.filter(ot=ot).first()
+    form = FacturaOTForm(request.POST, instance=factura)
+    if form.is_valid():
+        with transaction.atomic():
+            obj = form.save(commit=False)
+            obj.ot = ot
+            obj.save()
+            if ot.estado != EstadoOT.FACTURADA:
+                ot.estado = EstadoOT.FACTURADA
+                ot._usuario_cambio = request.user
+                ot.save(update_fields=["estado", "modificado"])
+        messages.success(request, f"Factura {obj.numero} registrada.")
+    else:
+        messages.error(request, "Revisa los datos de la factura.")
+    return redirect(ot.get_absolute_url() + "#facturacion")
 
 
 @login_required

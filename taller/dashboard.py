@@ -236,6 +236,8 @@ def calcular(periodo="mes", hoy=None):
     for x in meses:
         x["alto_venta"] = _pct(max(x["venta"], 0), tope)
         x["alto_costo"] = _pct(x["costo"], tope)
+        x["venta_corto"] = corto(x["venta"]) if x["venta"] else ""
+        x["costo_corto"] = corto(x["costo"]) if x["costo"] else ""
     meses_con_datos = sum(1 for x in meses if x["venta"])
 
     # --- mezcla mano de obra / repuestos ---
@@ -327,7 +329,7 @@ def calcular(periodo="mes", hoy=None):
                       key=lambda x: x["venta"], reverse=True)[:5]
     _barras(clientes, "venta")
 
-    estados_activos = (EstadoOT.RECIBIDA, PRESUPUESTADA, APROBADA, LISTA)
+    estados_activos = (EstadoOT.RECIBIDA, PRESUPUESTADA, APROBADA, EstadoOT.EN_PROCESO, LISTA)
     por_estado = dict(
         OT.objects.filter(estado__in=estados_activos).order_by()
         .values("estado").annotate(n=Count("pk")).values_list("estado", "n")

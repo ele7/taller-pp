@@ -24,6 +24,7 @@ urlpatterns = [
     path("comprobante/<uuid:token>/", views.comprobante_recepcion, name="comprobante_recepcion"),
     path("ot/<int:numero>/", views.ot_detalle, name="ot"),
     path("ot/<int:numero>/estado/", views.ot_estado, name="ot_estado"),
+    path("ot/<int:numero>/factura/", views.factura_ot, name="factura_ot"),
     path("ot/<int:numero>/notas/", views.ot_nota, name="ot_nota"),
     path("ot/<int:numero>/tecnico/", views.ot_tecnico, name="ot_tecnico"),
     path("ot/<int:numero>/ajustes/", views.ajustar_ot, name="ajustar_ot"),
