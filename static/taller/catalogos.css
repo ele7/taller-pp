@@ -1,0 +1,39 @@
+﻿.catalogos .catalogo-acceso {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .85rem;
+  padding: 1rem;
+}
+
+.catalogo-acceso strong,
+.catalogo-acceso small { display: block; }
+.catalogo-acceso small { margin-top: .2rem; color: var(--suave); }
+.catalogo-icono {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: .75rem;
+  background: var(--acento-suave);
+  color: var(--acento);
+}
+.catalogo-icono svg { width: 1.35rem; height: 1.35rem; }
+
+.catalogo-busqueda,
+.catalogo-paginas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+}
+.catalogo-busqueda input[type="search"] {
+  flex: 1 1 16rem;
+  min-width: 0;
+  width: auto;
+}
+.catalogo-total { margin: .85rem 0; }
+.catalogo-nombre { font-weight: 650; }
+.catalogo-tabla code { white-space: nowrap; }
+.catalogo-paginas { justify-content: center; margin-top: 1rem; }
+.catalogo-vacio { padding: 1rem 0; }

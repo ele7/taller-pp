@@ -1,0 +1,58 @@
+<p class="suave" data-cl-cantidad>{{ pagina.paginator.count }} cliente{{ pagina.paginator.count|pluralize }}</p>
+{% if pagina %}
+<form method="post" action="{% url 'taller:clientes' %}{% querystring %}" data-cl-exportacion>
+  {% csrf_token %}
+  <div class="cl-exportar">
+    <a class="btn chico" href="{% url 'taller:clientes' %}{% querystring exportar='1' p=None %}">Exportar resultados</a>
+    <button class="btn chico" type="submit" data-cl-exportar>Exportar seleccionados</button>
+    <span class="suave" data-cl-seleccion role="status"></span>
+  </div>
+  <div class="cl-tabla-scroll" tabindex="0" role="region" aria-label="Tabla de clientes">
+    <table class="cl-tabla">
+      <thead><tr>
+        <th scope="col"><input type="checkbox" data-cl-todos aria-label="Seleccionar todos los clientes de esta página" hidden><span class="solo-lectores">Selección</span></th>
+        <th scope="col">Cliente</th><th scope="col">Contacto</th><th scope="col">Comuna</th>
+        <th scope="col">Último ingreso</th><th scope="col">Equipos</th><th scope="col">OT</th>
+        <th scope="col">Actividad</th><th scope="col">Acciones</th>
+      </tr></thead>
+      <tbody>
+      {% for cliente in pagina %}
+      <tr>
+        <td><input type="checkbox" name="cliente" value="{{ cliente.pk }}" aria-label="Seleccionar {{ cliente.nombre }}"></td>
+        <th scope="row"><div class="cl-identidad"><span aria-hidden="true">{{ cliente.nombre|first|upper }}</span><div>
+          <a href="{% url 'taller:cliente' cliente.pk %}">{{ cliente.nombre }}</a>
+          {% if cliente.rut %}<small class="suave">RUT {{ cliente.rut }}</small>{% endif %}
+          {% if not cliente.rut or not cliente.telefono and not cliente.correo %}<small class="cl-pendiente">Datos pendientes</small>{% endif %}
+        </div></div></th>
+        <td>
+          {% if cliente.telefono_whatsapp %}<a href="tel:+{{ cliente.telefono_whatsapp }}">{{ cliente.telefono }}</a>
+          {% elif cliente.telefono %}{{ cliente.telefono }}{% endif %}
+          {% if cliente.correo %}<a href="mailto:{{ cliente.correo }}">{{ cliente.correo }}</a>{% endif %}
+          {% if not cliente.telefono and not cliente.correo %}<span class="suave">Sin contacto</span>{% endif %}
+        </td>
+        <td>{{ cliente.comuna|default:"—" }}</td>
+        <td>{% if cliente.ultimo_numero %}<a href="{% url 'taller:ot' cliente.ultimo_numero %}">{{ cliente.ultima_ot|date:"d-m-Y" }}</a>{% else %}—{% endif %}</td>
+        <td><a class="cl-numero" href="{% url 'taller:cliente' cliente.pk %}?seccion=maquinas" aria-label="{{ cliente.n_maquinas }} máquinas de {{ cliente.nombre }}">{{ cliente.n_maquinas }}</a></td>
+        <td><a class="cl-numero" href="{% url 'taller:cliente' cliente.pk %}?seccion=ordenes" aria-label="{{ cliente.n_ots }} órdenes de {{ cliente.nombre }}">{{ cliente.n_ots }}</a></td>
+        <td>{% if cliente.n_activas %}<span class="chip lista">OT activa</span>{% else %}<span class="suave">Sin OT activa</span>{% endif %}</td>
+        <td><details class="cl-acciones"><summary class="btn chico" aria-label="Acciones de {{ cliente.nombre }}">⋯</summary><div>
+          <a href="{% url 'taller:recepcion' %}?cliente={{ cliente.pk }}">Nueva OT</a>
+          <a href="{% url 'taller:cliente_editar' cliente.pk %}">Editar cliente</a>
+          {% if cliente.telefono_whatsapp %}<a href="https://wa.me/{{ cliente.telefono_whatsapp }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+        </div></details></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</form>
+{% else %}
+<p>No se encontraron clientes con estos filtros.</p>
+{% endif %}
+{% if pagina.has_other_pages %}
+<nav class="cl-paginas" aria-label="Páginas de clientes">
+  {% if pagina.has_previous %}<a class="btn" data-cl-pagina href="{% url 'taller:clientes' %}{% querystring p=pagina.previous_page_number %}">Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a class="btn" data-cl-pagina href="{% url 'taller:clientes' %}{% querystring p=pagina.next_page_number %}">Siguiente</a>{% endif %}
+</nav>
+{% endif %}

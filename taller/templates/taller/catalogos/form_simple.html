@@ -1,0 +1,44 @@
+{% extends "taller/base_catalogos.html" %}
+{% comment %} Gemelo de comunes/form_simple.html para Catalogos. La seccion Clientes
+   sigue usando el original: _form_simple() elige la plantilla. {% endcomment %}
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block ancho %}max-w-2xl{% endblock %}
+
+{% block contenido %}
+<a class="btn btn-text btn-sm mb-3 gap-1 px-2" href="{{ volver }}">
+  <span class="icon-[tabler--arrow-left] size-4" aria-hidden="true"></span>Volver
+</a>
+
+<header class="mb-5">
+  <h1 class="text-2xl font-semibold">{{ titulo }}</h1>
+  {% if subtitulo %}<p class="mt-1 text-sm text-neutral">{{ subtitulo }}</p>{% endif %}
+</header>
+
+<form class="form-catalogo" method="post" novalidate>
+  {% csrf_token %}
+  <div class="card">
+    <div class="card-body gap-4">
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" role="alert">
+          <span class="icon-[tabler--alert-triangle] size-5 shrink-0" aria-hidden="true"></span>
+          <div>{{ form.non_field_errors }}</div>
+        </div>
+      {% endif %}
+      {% for campo in form %}{% include "taller/catalogos/_campo.html" with campo=campo %}{% endfor %}
+    </div>
+  </div>
+
+  <div class="mt-5 flex flex-wrap items-center gap-2">
+    <button class="btn btn-primary gap-2" type="submit">
+      <span class="icon-[tabler--device-floppy] size-5" aria-hidden="true"></span>{{ boton }}
+    </button>
+    <a class="btn btn-soft" href="{{ volver }}">Cancelar</a>
+    {% if extra.eliminar %}
+      <a class="btn btn-text btn-error ms-auto gap-2" href="{{ extra.eliminar }}">
+        <span class="icon-[tabler--trash] size-5" aria-hidden="true"></span>Eliminar
+      </a>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

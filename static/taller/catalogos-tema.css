@@ -1,0 +1,78 @@
+/* Tema de Catálogos. Cargar después de catalogos-ui.css. */
+:root[data-theme="light"] {
+  --color-primary: var(--tec-azul);
+  --color-primary-content: #fff;
+  --color-base-100: var(--taller-papel);
+  --color-base-200: var(--taller-fondo);
+  --color-base-300: var(--taller-borde);
+  --color-base-content: var(--taller-tinta);
+  --color-neutral: var(--taller-secundario);
+  --font-sans: var(--taller-fuente);
+}
+
+.pagina-catalogos { color: var(--color-base-content); line-height: 1.5; }
+
+.text-xs { font-size: .9375rem; }
+.text-sm { font-size: 1rem; }
+.text-base { font-size: 1.0625rem; }
+
+main#contenido { max-width: 75rem; }
+main :where(p, span, small, a, li, td, th, label, dt, dd, strong) { font-size: max(1em, 1rem); }
+main h1, .text-2xl {
+  font-size: clamp(1.75rem, 1.4rem + 1vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: -.03em;
+}
+main h2 { font-size: 1.35rem; font-weight: 700; }
+main strong { font-size: 1.125rem; font-weight: 700; }
+
+header.sticky {
+  background: rgba(255, 255, 255, .85);
+  backdrop-filter: blur(12px);
+}
+
+aside .menu a {
+  padding-block: .625rem;
+  border-radius: .625rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+aside .menu a[aria-current="page"] * { color: inherit; }
+aside .text-xs { font-size: .875rem; }
+aside nav > p { font-weight: 700; letter-spacing: .08em; }
+
+nav.fixed a { font-size: .875rem; font-weight: 600; }
+
+.card {
+  border: 1px solid rgba(11, 31, 46, .1);
+}
+.card-body { padding: clamp(1rem, 2.5vw, 1.375rem); }
+.card .rounded-box {
+  border-radius: .75rem;
+  color: var(--tec-azul);
+  background: rgb(37 99 235 / .10);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a.card { transition: transform .15s, box-shadow .15s; }
+  a.card:hover { transform: translateY(-2px); }
+}
+
+.btn, :is(.input, .select, .textarea, input, select, textarea) {
+  border-radius: .625rem;
+  font-size: 1rem;
+}
+.btn { min-height: 2.75rem; }
+.btn-primary {
+  border-color: transparent;
+  color: var(--color-primary-content);
+  background: var(--tec-gradiente);
+  box-shadow: var(--tec-brillo);
+}
+.table th {
+  color: var(--color-base-content);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.table td { padding-block: .75rem; font-size: 1rem; }
+.badge { border-radius: 999px; font-size: .9375rem; font-weight: 700; }

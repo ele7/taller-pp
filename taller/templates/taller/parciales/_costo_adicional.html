@@ -1,0 +1,8 @@
+<div class="tarjeta">
+  {% for oculto in form.hidden_fields %}{{ oculto }}{{ oculto.errors }}{% endfor %}{{ form.non_field_errors }}
+  {% include "taller/parciales/_campo.html" with campo=form.descripcion %}
+  <div class="par">{% include "taller/parciales/_campo.html" with campo=form.categoria %}{% include "taller/parciales/_campo.html" with campo=form.procedencia %}</div>
+  <div class="par">{% include "taller/parciales/_campo.html" with campo=form.cantidad %}{% include "taller/parciales/_campo.html" with campo=form.costo_unitario %}</div>
+  {% include "taller/parciales/_campo.html" with campo=form.referencia_costo %}
+  {% include "taller/parciales/_campo.html" with campo=form.DELETE %}
+</div>

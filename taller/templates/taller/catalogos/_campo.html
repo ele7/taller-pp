@@ -1,0 +1,20 @@
+{% comment %} Un campo de formulario con FlyonUI, siempre con su label asociado.
+   Gemelo de parciales/_campo.html para la seccion Catalogos: el widget lo
+   sigue renderizando Django sin clases y lo estila `.form-catalogo` por
+   selector de elemento (ver assets/catalogos.css).
+   Uso: {% include "taller/catalogos/_campo.html" with campo=form.nombre %} {% endcomment %}
+{% if campo.field.widget.input_type == "checkbox" %}
+  <div class="flex items-center gap-2">
+    {{ campo }}
+    <label class="label-text cursor-pointer" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+  </div>
+  {{ campo.errors }}
+  {% if campo.help_text %}<p class="helper-text">{{ campo.help_text }}</p>{% endif %}
+{% else %}
+  <div class="w-full">
+    <label class="label-text" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    {{ campo }}
+    {{ campo.errors }}
+    {% if campo.help_text %}<p class="helper-text">{{ campo.help_text }}</p>{% endif %}
+  </div>
+{% endif %}

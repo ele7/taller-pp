@@ -1,0 +1,32 @@
+{# Editor de líneas con alta dinámica y autocompletado desde el catálogo de servicios. #}
+<div class="editor-lineas{% if tarjetas %} editor-tarjetas{% endif %}" data-editor-lineas data-prefijo="{{ formset.prefix }}">
+{{ formset.management_form }}
+{{ formset.non_form_errors }}
+{% if mano_de_obra %}
+<div class="recepcion-chips" role="group" aria-label="Mano de obra frecuente">
+  {% for servicio in mano_de_obra %}<button type="button" class="btn" data-agregar-linea="mano_obra" data-servicio-linea="{{ servicio.pk }}">+ {{ servicio.nombre }}</button>{% endfor %}
+</div>
+{% endif %}
+<p class="suave editor-ayuda">Una fila por repuesto o servicio. Valores netos; deja el precio vacío si está por definir. En «Opciones» puedes elegir del catálogo e indicar la procedencia.</p>
+
+<div>
+  <section class="seccion-lineas" aria-labelledby="{{ formset.prefix }}-titulo-repuestos">
+    <h2 id="{{ formset.prefix }}-titulo-repuestos">Repuestos</h2>
+    {% if tarjetas %}
+    <label for="{{ formset.prefix }}-buscar-repuesto">Buscar en el catálogo</label>
+    <input type="search" id="{{ formset.prefix }}-buscar-repuesto" data-buscar-repuesto autocomplete="off" placeholder="Nombre o SKU">
+    <div class="recepcion-chips" data-resultados-repuestos aria-live="polite"></div>
+    {% endif %}
+    <div class="lineas-scroll" role="region" aria-label="Filas de repuestos">{% include "taller/parciales/_encabezado_lineas.html" %}<div data-tipo-lineas="repuesto">{% for form in formset %}{% if form.tipo.value != "mano_obra" %}{% include "taller/parciales/_linea.html" with form=form %}{% endif %}{% endfor %}</div></div>
+    <button type="button" class="btn ancho" data-agregar-linea="repuesto"><svg aria-hidden="true"><use href="#icono-mas"/></svg>Agregar repuesto</button>
+  </section>
+  <section class="seccion-lineas" aria-labelledby="{{ formset.prefix }}-titulo-mano-obra">
+    <h2 id="{{ formset.prefix }}-titulo-mano-obra">Servicios / mano de obra</h2>
+    <div class="lineas-scroll" role="region" aria-label="Filas de mano de obra">{% include "taller/parciales/_encabezado_lineas.html" %}<div data-tipo-lineas="mano_obra">{% for form in formset %}{% if form.tipo.value == "mano_obra" %}{% include "taller/parciales/_linea.html" with form=form %}{% endif %}{% endfor %}</div></div>
+    <button type="button" class="btn ancho" data-agregar-linea="mano_obra"><svg aria-hidden="true"><use href="#icono-mas"/></svg>Agregar servicio / mano de obra</button>
+  </section>
+</div>
+
+<template data-plantilla-linea>{% include "taller/parciales/_linea.html" with form=formset.empty_form %}</template>
+{% with datos_id=formset.prefix|add:"-servicios" %}{{ servicios|json_script:datos_id }}{% endwith %}
+</div>

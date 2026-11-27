@@ -1,0 +1,7 @@
+{% if pagina.has_other_pages %}
+<nav class="cl-paginas" aria-label="Páginas de la sección">
+  {% if pagina.has_previous %}<a class="btn" href="{% querystring p=pagina.previous_page_number %}">Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a class="btn" href="{% querystring p=pagina.next_page_number %}">Siguiente</a>{% endif %}
+</nav>
+{% endif %}

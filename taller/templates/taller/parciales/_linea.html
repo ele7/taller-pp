@@ -1,0 +1,23 @@
+{# Una línea editable (sirve igual para una OT y para un pack de mantención). #}
+<div class="linea-editor linea-compacta">
+  {% for oculto in form.hidden_fields %}{{ oculto }}{{ oculto.errors }}{% endfor %}
+  {{ form.non_field_errors }}
+  <div class="linea-fila">
+    {% include "taller/parciales/_campo.html" with campo=form.descripcion %}
+    {% include "taller/parciales/_campo.html" with campo=form.cantidad %}
+    <div class="campo"><label for="{{ form.valor_unitario.id_for_label }}">Unitario neto</label>{{ form.valor_unitario }}{{ form.valor_unitario.errors }}</div>
+    <div class="campo"><label for="{{ form.prefix }}-subtotal">Subtotal</label><output class="subtotal-linea" id="{{ form.prefix }}-subtotal" data-subtotal-linea>—</output></div>
+    <div class="linea-acciones">
+      <button type="button" data-opciones-linea aria-controls="{{ form.prefix }}-opciones" aria-expanded="{% if form.codigo.errors or form.servicio.errors or form.tipo.errors or form.procedencia.errors %}true{% else %}false{% endif %}">Opciones</button>
+      {% if form.DELETE %}<button type="button" class="peligro" data-quitar-linea aria-label="Quitar esta línea">×</button>{% endif %}
+    </div>
+  </div>
+  <div class="linea-opciones" id="{{ form.prefix }}-opciones" {% if not form.codigo.errors and not form.servicio.errors and not form.tipo.errors and not form.procedencia.errors %}hidden{% endif %}>
+    {% if form.instance.pack_aplicado_id %}<p class="suave linea-pack">Pack: <strong>{{ form.instance.pack_aplicado.nombre }}</strong></p>{% endif %}
+    {% include "taller/parciales/_campo.html" with campo=form.codigo %}
+    {% include "taller/parciales/_campo.html" with campo=form.servicio %}
+    {% include "taller/parciales/_campo.html" with campo=form.tipo %}
+    <div class="campo-procedencia">{% include "taller/parciales/_campo.html" with campo=form.procedencia %}</div>
+  </div>
+  {% if form.DELETE %}<span hidden>{{ form.DELETE }}</span><div class="linea-deshacer" hidden><span>Esta línea se quitará al guardar.</span><button type="button" data-deshacer-linea>Deshacer</button></div>{% endif %}
+</div>

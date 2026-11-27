@@ -1,0 +1,225 @@
+/* Fuente de Tailwind + FlyonUI para la seccion Catalogos.
+   Se compila a static/taller/catalogos-ui.css con `npm run css`.
+   No editar el archivo compilado: se regenera en cada build. */
+@import "tailwindcss";
+
+@plugin "flyonui";
+@plugin "@iconify/tailwind4";
+
+/* Variantes y JS de los componentes interactivos de FlyonUI. */
+@import "../node_modules/flyonui/variants.css";
+@source "../node_modules/flyonui/dist/index.js";
+
+/* Tailwind necesita ver los templates de Django para no purgar las clases. */
+@source "../taller/templates/taller/base_catalogos.html";
+@source "../taller/templates/taller/catalogos/**/*.html";
+
+/* --- Marca del taller -------------------------------------------------------
+   Los tokens de FlyonUI apuntan a la paleta que ya usa estilo.css, para que
+   Catalogos no se vea como otra aplicacion. Un solo tema: el modo oscuro del
+   telefono dejaba la interfaz ilegible en el taller (decision del README). */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --color-base-100: #ffffff;  /* tarjeta */
+  --color-base-200: #e9edf3;  /* fondo */
+  --color-base-300: #d4dbe6;  /* linea */
+  --color-base-content: #0f172a;  /* tinta */
+  --color-primary: #1d4ed8;  /* acento */
+  --color-primary-content: #ffffff;
+  --color-neutral: #475569;  /* suave */
+  --color-neutral-content: #ffffff;
+  --color-success: #047857;
+  --color-success-content: #ecfdf5;
+  --color-warning: #92400e;
+  --color-warning-content: #fffbeb;
+  --color-error: #b91c1c;
+  --color-error-content: #fef2f2;
+  --radius-box: 10px;
+  --radius-field: 8px;
+  --radius-selector: 6px;
+}
+
+@layer base {
+  /* Objetivos tactiles de 44px: el taller se opera con guantes. */
+  .btn,
+  .input,
+  .select,
+  .textarea {
+    min-height: 2.75rem;
+  }
+
+  /* 16px en los controles evita el zoom automatico de iOS al enfocar. */
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
+
+/* --- Formularios ------------------------------------------------------------
+   Los widgets los renderiza Django sin clases, y los forms se comparten con la
+   seccion Clientes, asi que no se les pueden agregar clases en forms.py sin
+   afectar al resto. Se estilan por selector de elemento dentro de
+   `.form-catalogo`: el HTML de Django queda intacto. */
+@layer components {
+  .form-catalogo :is(
+      input[type="text"],
+      input[type="number"],
+      input[type="email"],
+      input[type="search"],
+      input[type="url"],
+      input[type="tel"],
+      input[type="date"],
+      input[type="password"]
+    ) {
+    @apply input;
+  }
+
+  .form-catalogo select {
+    @apply select;
+  }
+
+  .form-catalogo textarea {
+    @apply textarea;
+  }
+
+  .form-catalogo input[type="checkbox"] {
+    @apply checkbox checkbox-primary;
+  }
+
+  /* Django emite los errores como <ul class="errorlist"><li>…</li></ul>. */
+  .form-catalogo .errorlist {
+    @apply m-0 list-none p-0 text-sm text-error;
+  }
+
+  .form-catalogo :is(input, select, textarea):user-invalid {
+    @apply border-error;
+  }
+}
+
+/* --- Tablas de catalogo -----------------------------------------------------
+   Encabezado pegajoso al hacer scroll y, cuando el contenedor se angosta, las
+   filas se apilan como tarjetas. El `thead` se oculta en ese modo, asi que
+   cada celda inyecta su propia etiqueta via ::before: sin eso la fila apilada
+   queda como una lista de valores sin decir de que columna es cada uno. */
+@layer components {
+  .tabla-catalogo-caja {
+    /* Solo scroll horizontal, y solo si hace falta. Sin tope de altura: la
+       lista esta paginada de a 25 y encerrarla en una caja con scroll propio
+       obligaba a desplazarse dentro de un recuadro para ver 6 filas. */
+    overflow-x: auto;
+    max-inline-size: 100%;
+    container-type: inline-size;
+  }
+
+  /* El offset va en 0, no bajo la barra superior: `overflow-x: auto` hace que
+     la caja tambien sea contenedor de scroll vertical, asi que el sticky se
+     resuelve contra la caja y cualquier offset tapa la primera fila. */
+  .tabla-catalogo thead {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--color-base-100);
+  }
+
+  /* FlyonUI pone text-wrap:nowrap en cada celda: con nombres largos la tabla
+     se ensancha y la columna de acciones se sale del borde. La descripcion
+     puede cortar linea; el resto se mantiene en una sola. */
+  .tabla-catalogo :is(th, td) {
+    padding-inline: 0.75rem;
+  }
+
+  .tabla-catalogo :is(th, td).celda-ancha {
+    text-wrap: wrap;
+    inline-size: 45%;
+  }
+
+  /* Con la columna de nombre ancha queda mucho blanco hasta los datos de la
+     derecha. Las bandas y el realce al pasar el mouse sostienen la mirada
+     a lo largo de la fila. */
+  .tabla-catalogo tbody tr:nth-child(even) {
+    background: color-mix(in oklab, var(--color-base-200) 55%, transparent);
+  }
+
+  .tabla-catalogo tbody tr:hover {
+    background: color-mix(in oklab, var(--color-primary) 7%, transparent);
+  }
+
+  @container (max-width: 34rem) {
+    .tabla-catalogo thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .tabla-catalogo tbody tr {
+      display: grid;
+      gap: 0.125rem;
+      padding: 0.75rem 0;
+      border-block-end: 1px solid var(--color-base-300);
+    }
+
+    .tabla-catalogo tbody td {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: space-between;
+      align-items: baseline;
+      border: 0;
+      padding: 0.125rem 0;
+    }
+
+    .tabla-catalogo tbody td[data-etiqueta]::before {
+      content: attr(data-etiqueta) ": ";
+      color: var(--color-neutral);
+      font-size: 0.8125rem;
+      flex: none;
+    }
+
+    /* La celda de acciones no necesita etiqueta: el enlace ya se nombra. */
+    .tabla-catalogo tbody td.celda-accion {
+      justify-content: flex-end;
+      padding-block-start: 0.5rem;
+    }
+
+    /* Apilada no hay columnas: el ancho fijo del nombre desbordaba a lo ancho. */
+    .tabla-catalogo {
+      inline-size: 100%;
+    }
+
+    .tabla-catalogo :is(th, td).celda-ancha {
+      inline-size: auto;
+      min-inline-size: 0;
+    }
+
+    /* La celda es flex y sus hijos son items: sin min-inline-size:0 un nombre
+       largo ("Arnes universal de desmalezadora tipo mochila...") se niega a
+       encoger y desborda la tarjeta. */
+    .tabla-catalogo tbody td > * {
+      min-inline-size: 0;
+      text-wrap: wrap;
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+/* --- Densidad de las tablas -------------------------------------------------
+   Sin @layer a proposito: el CSS sin capa gana sobre el de cualquier capa, y
+   estas reglas tienen que imponerse sobre `.table :where(th,td)` de FlyonUI.
+
+   Los 44px de alto minimo valen para el dedo, no para el mouse: con puntero
+   fino el boton "Editar" de cada fila estiraba todas las filas a 44px y en un
+   catalogo de 300 items eso es media pantalla desperdiciada. En tactil se
+   mantienen intactos. */
+@media (pointer: fine) {
+  .tabla-catalogo tbody :is(th, td) {
+    padding-block: 0.3rem;
+  }
+
+  .tabla-catalogo .btn {
+    min-height: 1.85rem;
+  }
+}

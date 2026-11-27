@@ -1,0 +1,18 @@
+﻿{% extends "admin/base_site.html" %}
+{% block content %}
+<p>Las máquinas y órdenes se moverán a la ficha que elijas. Los campos vacíos se completarán con los datos de la otra ficha, que se eliminará.</p>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="fusionar_clientes">
+  <input type="hidden" name="confirmar_fusion" value="1">
+  <fieldset>
+    <legend>Ficha que quieres conservar</legend>
+    {% for cliente in clientes %}
+      <input type="hidden" name="{{ casilla }}" value="{{ cliente.pk }}">
+      <p><label><input type="radio" name="destino" value="{{ cliente.pk }}" required> {{ cliente.nombre }} · {{ cliente.rut|default:"Sin RUT" }}</label></p>
+    {% endfor %}
+  </fieldset>
+  <input type="submit" value="Confirmar fusión">
+  <a href="{% url 'admin:taller_cliente_changelist' %}">Cancelar</a>
+</form>
+{% endblock %}

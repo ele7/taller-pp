@@ -1,0 +1,50 @@
+{% extends "taller/base.html" %}
+{% load taller_extras %}
+{% block titulo %}{{ maquina }}{% endblock %}
+
+{% block contenido %}
+<a class="volver no-print" href="{% url 'taller:cliente' maquina.cliente.pk %}">
+  <svg aria-hidden="true"><use href="#icono-atras"/></svg>{{ maquina.cliente }}
+</a>
+
+<div class="cabecera">
+  <div>
+    <h1>{{ maquina }}</h1>
+    <p class="suave" style="margin:.2rem 0 0">{{ maquina.cliente }}</p>
+  </div>
+  <div class="acciones no-print">
+    <a class="btn" href="{% url 'taller:maquina_editar' maquina.pk %}">
+      <svg aria-hidden="true"><use href="#icono-lapiz"/></svg>Editar
+    </a>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <table class="datos">
+    <tr><th>Tipo</th><td>{{ maquina.get_tipo_display }}</td></tr>
+    <tr><th>Marca</th><td>{{ maquina.marca|default:"—" }}</td></tr>
+    <tr><th>Modelo</th><td>{{ maquina.modelo|default:"—" }}</td></tr>
+    <tr><th>N° de serie</th><td>{{ maquina.n_serie|default:"—" }}</td></tr>
+    <tr><th>Código QR</th><td class="suave">{{ maquina.codigo }}</td></tr>
+  </table>
+  {% if maquina.notas %}<p>{{ maquina.notas|linebreaksbr }}</p>{% endif %}
+</div>
+
+<h2>Historial ({{ historial|length }})</h2>
+{% for item in historial %}
+  <a class="tarjeta" href="{{ item.ot.get_absolute_url }}">
+    <div class="titulo-fila">
+      <strong>OT {{ item.ot.numero }}</strong>
+      <span class="chip {{ item.ot.estado }}">{{ item.ot.get_estado_display }}</span>
+      <span class="fecha">{{ item.ot.fecha_recepcion|date:"d-m-Y" }}</span>
+    </div>
+    {% if item.falla_reportada %}<div>Falla: {{ item.falla_reportada }}</div>{% endif %}
+    <div class="suave">
+      {% for linea in item.lineas.all %}{{ linea.descripcion }}{% if not forloop.last %} · {% endif %}{% empty %}Sin líneas{% endfor %}
+    </div>
+    <div>Subtotal: <b>{{ item.subtotal|pesos }}</b></div>
+  </a>
+{% empty %}
+  <div class="vacio">Esta máquina todavía no tiene trabajos registrados.</div>
+{% endfor %}
+{% endblock %}

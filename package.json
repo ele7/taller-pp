@@ -1,0 +1,25 @@
+{
+  "name": "taller-ot",
+  "version": "1.0.0",
+  "description": "Reemplaza la planilla de OT: recepción e itemizado por máquina desde el celular, con total e IVA calculados, nunca escritos a mano. La numeración continúa desde la planilla (la primera OT que crea el sistema es la **764**).",
+  "scripts": {
+    "css": "tailwindcss -i assets/catalogos.css -o static/taller/catalogos-ui.css --minify",
+    "css:watch": "tailwindcss -i assets/catalogos.css -o static/taller/catalogos-ui.css --watch",
+    "vendor:js": "node -e \"require('fs').copyFileSync('node_modules/flyonui/flyonui.js','static/taller/vendor/flyonui.js')\"",
+    "build": "npm run css && npm run vendor:js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@iconify-json/tabler": "^1.2.46",
+    "@iconify/tailwind4": "^1.2.3",
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  },
+  "dependencies": {
+    "flyonui": "^2.4.1"
+  },
+  "private": true
+}

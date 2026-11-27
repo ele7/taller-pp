@@ -1,0 +1,15 @@
+{# Un campo de formulario, siempre con su label asociado. Uso: {% include "taller/parciales/_campo.html" with campo=form.nombre %} #}
+{% if campo.field.widget.input_type == "checkbox" %}
+  <div class="campo casilla">
+    {{ campo }}<label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+  </div>
+  {{ campo.errors }}
+  {% if campo.help_text %}<p class="ayuda">{{ campo.help_text }}</p>{% endif %}
+{% else %}
+  <div class="campo">
+    <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    {{ campo }}
+    {{ campo.errors }}
+    {% if campo.help_text %}<p class="ayuda">{{ campo.help_text }}</p>{% endif %}
+  </div>
+{% endif %}

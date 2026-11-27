@@ -1,0 +1,314 @@
+{% extends "taller/base.html" %}
+{% load static taller_extras %}
+{% block titulo %}OT {{ ot.numero }}{% endblock %}
+{% block estilos_modulo %}<link rel="stylesheet" href="{% static 'taller/ot-detalle.css' %}">{% endblock %}
+{% block atributos_body %} class="pagina-ot-detalle"{% endblock %}
+{% block contenido %}
+<div class="ot-ficha" data-ot="{{ ot.numero }}" data-usuario="{{ request.user.pk }}" data-nota-guardada="{% if request.GET.nota == 'guardada' %}1{% endif %}">
+<nav class="ot-migas no-print" aria-label="Ruta de navegación">
+  <ol><li><a href="{% url 'taller:lista' %}">Taller</a></li><li><a href="{% url 'taller:ordenes' %}">Órdenes de trabajo</a></li><li><a href="{{ ot.get_absolute_url }}" aria-current="page">OT {{ ot.numero }}</a></li></ol>
+</nav>
+<div class="ot-cabecera-fija">
+<header class="cabecera ot-cabecera">
+  <div class="ot-identidad">
+    <span class="ot-icono"><svg aria-hidden="true"><use href="#icono-maquina"/></svg></span>
+    <div><h1>OT {{ ot.numero }} <span class="chip {{ ot.estado }}">{{ ot.get_estado_display }}</span></h1>
+    <p class="suave" >{{ ot.get_tipo_display }} · recibida el {{ ot.fecha_recepcion|date:"d-m-Y" }}</p></div>
+  </div>
+  <div class="acciones-estado no-print">
+    {% if paso %}
+    <form method="post" action="{% url 'taller:ot_estado' ot.numero %}">
+      {% csrf_token %}
+      <input type="hidden" name="estado" value="{{ paso.0 }}">
+      {% if paso.0 == 'lista' and ot.cliente.telefono_whatsapp %}
+        <button type="submit" class="primario" name="avisar" value="1">Marcar lista y abrir WhatsApp</button>
+      {% else %}
+        <button type="submit" class="primario">{{ paso.1 }}</button>
+      {% endif %}
+    </form>
+    {% endif %}
+    <details>
+      <summary class="btn" aria-label="Más acciones">⋯</summary>
+      <div class="ot-menu-flotante">
+      <form method="post" action="{% url 'taller:ot_estado' ot.numero %}" class="menu-estados">
+        {% csrf_token %}
+        {% for valor, texto in estados %}
+          {% if valor != ot.estado %}<button type="submit" class="btn" name="estado" value="{{ valor }}">{{ texto }}</button>{% endif %}
+        {% endfor %}
+      </form>
+      <a class="btn" href="{% url 'taller:documento_previa' ot.numero %}">Preparar documento</a>
+      <button class="btn" type="button" onclick="window.print()">Imprimir ficha</button>
+      {% if request.user.is_superuser %}<a class="btn" href="{% url 'admin:taller_ot_change' ot.pk %}">Editar en admin</a>{% endif %}
+      <details class="plegable">
+        <summary>Descuento y abono</summary>
+        <form method="post" action="{% url 'taller:ajustar_ot' ot.numero %}">
+          {% csrf_token %}
+          {% include "taller/parciales/_campo.html" with campo=ajustes_form.descuento %}
+          {% include "taller/parciales/_campo.html" with campo=ajustes_form.abono %}
+          <button type="submit" class="btn">Guardar importes</button>
+        </form>
+      </details>
+      </div>
+    </details>
+  </div>
+</header>
+<nav class="ot-secciones no-print" aria-label="Secciones de la orden">
+  <a href="#resumen">Resumen</a>
+  <a href="#diagnostico">Diagnóstico</a>
+  <a href="#trabajos">{% if request.user|puede_ver_costos %}Costos y repuestos{% else %}Trabajos y repuestos{% endif %}</a>
+  <a href="#presupuesto">Presupuestos</a>
+  <a href="#historial">Historial</a>
+</nav>
+</div>
+<div id="resumen" data-ot-panel>
+<dl class="ot-datos-clave">
+  <div><dt>Fecha de recepción</dt><dd>{{ ot.fecha_recepcion|date:"d-m-Y" }}</dd></div>
+  <div><dt>Tiempo en taller</dt><dd>{% if dias_taller is not None %}{{ dias_taller }} día{{ dias_taller|pluralize }}{% else %}—{% endif %}</dd></div>
+  <div><dt>Estado actual</dt><dd>{{ ot.get_estado_display }}</dd></div>
+  <div><dt>{% if resumen.pendientes %}Valor provisional{% else %}Valor estimado{% endif %}</dt><dd>{% if tiene_lineas %}{{ resumen.total|pesos }}{% else %}—{% endif %}</dd></div>
+  <div><dt>Técnico asignado</dt><dd>{% if ot.tecnico %}{{ ot.tecnico.get_full_name|default:ot.tecnico.username }}{% else %}Sin asignar{% endif %}</dd></div>
+</dl>
+{% if resumen.pendientes %}
+  <p class="mensaje aviso"><b>{{ resumen.pendientes }} línea(s) sin valor todavía.</b>
+    El total es provisional.</p>
+{% endif %}
+
+<div class="ot-principal">
+<div class="ot-columna">
+<section class="tarjeta ot-cliente">
+  <div class="titulo-fila">
+    <h2><svg aria-hidden="true"><use href="#icono-clientes"/></svg>Cliente</h2>
+    <a class="btn chico no-print" href="{% url 'taller:cliente_editar' ot.cliente.pk %}">Editar cliente</a>
+  </div>
+  <div class="ot-cliente-datos">
+    <strong><a href="{% url 'taller:cliente' ot.cliente.pk %}">{{ ot.cliente }}</a></strong>
+    {% if ot.cliente.rut %}<p class="suave">RUT {{ ot.cliente.rut }}</p>{% endif %}
+    {% if ot.cliente.telefono %}
+      <p>{% if ot.cliente.telefono_whatsapp %}<a href="tel:+{{ ot.cliente.telefono_whatsapp }}">{{ ot.cliente.telefono }}</a>{% else %}{{ ot.cliente.telefono }}{% endif %}</p>
+    {% endif %}
+  </div>
+  <details class="ot-acciones-cliente no-print"><summary class="btn">Comprobantes y contacto</summary>
+  <form class="ot-contactos" method="post" action="{% url 'taller:compartir_recepcion' ot.numero %}" target="_blank">
+    {% csrf_token %}
+    <button class="btn" type="submit"><svg aria-hidden="true"><use href="#icono-documento"/></svg>Ver comprobante de recepción</button>
+    {% if ot.cliente.telefono_whatsapp %}<button class="btn" type="submit" name="whatsapp" value="1"><svg aria-hidden="true"><use href="#icono-mensaje"/></svg>Compartir por WhatsApp</button>{% endif %}
+    {% if items %}<a class="btn" href="{% url 'taller:etiquetas_ot' ot.numero %}"><svg aria-hidden="true"><use href="#icono-imprimir"/></svg>Imprimir etiquetas QR</a>{% endif %}
+  {% if ot.cliente.telefono_whatsapp %}
+      <a class="btn chico" target="_blank" rel="noopener"
+         href="https://wa.me/{{ ot.cliente.telefono_whatsapp }}?text={% if mensaje_retiro %}{{ mensaje_retiro|urlencode }}{% else %}Hola%2C%20le%20escribo%20del%20taller%20por%20su%20OT%20{{ ot.numero }}.{% endif %}">
+        <svg aria-hidden="true"><use href="#icono-mensaje"/></svg>Escribir por WhatsApp
+      </a>
+  {% endif %}
+  </form></details>
+</section>
+
+<section class="tarjeta ot-equipos">
+  <div class="titulo-fila"><h2><svg aria-hidden="true"><use href="#icono-maquina"/></svg>Equipo / Máquina</h2>
+    <a class="btn chico no-print" href="#diagnostico">Ir a diagnóstico</a>
+  </div>
+  {% for item in items %}
+  <article class="ot-equipo ot-equipo-resumen">
+    {% if tiene_foto and items|length == 1 %}
+      <img src="{% url 'taller:foto_recepcion' ot.numero %}" alt="Foto de recepción del equipo" width="96" height="80" loading="lazy">
+    {% else %}
+      <span class="ot-equipo-icono"><svg aria-hidden="true"><use href="#equipo-{{ item.maquina.tipo }}"/></svg></span>
+    {% endif %}
+    <div>
+      <strong><a href="{{ item.maquina.get_absolute_url }}">{{ item.maquina }}</a></strong>
+      {% if item.maquina.n_serie %}<p class="suave">Serie {{ item.maquina.n_serie }}</p>{% endif %}
+      {% if item.falla_reportada %}<p>Falla reportada: {{ item.falla_reportada }}</p>{% endif %}
+      <p class="suave">Funciona al recibir: {{ item.funcionando_al_recibir|si_no }}</p>
+    </div>
+  </article>
+  {% empty %}<p class="suave">Sin equipos registrados.</p>{% endfor %}
+</section>
+</div>
+<section class="tarjeta ot-estado">
+  <h2><svg aria-hidden="true"><use href="#icono-ot"/></svg>Estado de la OT</h2>
+  <ol class="ot-hitos">
+    {% for hito in hitos %}
+      <li class="{% if hito.actual %}actual{% endif %}"{% if hito.actual %} aria-current="step"{% endif %}>
+        <strong>{{ hito.etiqueta }}</strong>
+        <span>{% if hito.fecha %}{{ hito.fecha|date:"d-m-Y" }}{% elif hito.actual %}Estado actual{% else %}Sin fecha registrada{% endif %}</span>
+      </li>
+    {% endfor %}
+  </ol>
+  <details class="plegable no-print">
+    <summary>Asignar técnico</summary>
+    <form method="post" action="{% url 'taller:ot_tecnico' ot.numero %}">
+      {% csrf_token %}
+      <label for="ot-tecnico">Responsable de esta orden</label>
+      <select id="ot-tecnico" name="tecnico">
+        <option value="">Sin asignar</option>
+        {% for tecnico in tecnicos %}<option value="{{ tecnico.pk }}" {% if ot.tecnico_id == tecnico.pk %}selected{% endif %}>{{ tecnico.get_full_name|default:tecnico.username }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn chico">Guardar asignación</button>
+    </form>
+  </details>
+</section>
+</div>
+<div class="ot-dos no-print">
+  <section class="tarjeta"><h2>Visitas anteriores</h2><p class="suave">Consulta las órdenes previas de los equipos de esta OT.</p><a class="btn chico" href="#historial">Abrir historial</a></section>
+  <section class="tarjeta"><h2>Notas y observaciones</h2>{% if ot.observaciones %}<p>{{ ot.observaciones|linebreaksbr }}</p>{% endif %}<a class="btn chico" href="#notas">Ir a notas internas</a></section>
+</div>
+{% include "taller/parciales/_actividad_ot.html" %}
+</div>
+<div data-ot-panel id="diagnostico">
+<div class="ot-dos"><section class="tarjeta ot-equipos">
+  <h2><svg aria-hidden="true"><use href="#icono-maquina"/></svg>Equipo / Máquina{% if items|length > 1 %} ({{ items|length }}){% endif %}</h2>
+  {% if tiene_foto %}<details class="plegable ot-foto"><summary>Foto de recepción</summary><img class="foto-recepcion" src="{% url 'taller:foto_recepcion' ot.numero %}" alt="Foto registrada al recibir el equipo" loading="lazy"></details>{% endif %}
+{% for item in items %}
+  <article class="ot-equipo" id="equipo-{{ item.pk }}">
+    <div class="titulo-fila">
+      <strong><a href="{{ item.maquina.get_absolute_url }}">{{ item.maquina }}</a></strong>
+      <a class="btn chico no-print" href="{% url 'taller:maquina_editar' item.maquina.pk %}">Editar equipo</a>
+    </div>
+    {% if item.maquina.n_serie %}<div class="suave">Serie {{ item.maquina.n_serie }}</div>{% endif %}
+    {% if item.falla_reportada %}<div>Falla: {{ item.falla_reportada }}</div>{% endif %}
+    {% if item.condiciones_ingreso %}<div>Condición de ingreso: {{ item.condiciones_ingreso|join:", " }}</div>{% endif %}
+    {% if item.danos_observados %}<div>Daños observados: {{ item.danos_observados }}</div>{% endif %}
+    <div class="suave">
+      Funciona al recibir: {{ item.funcionando_al_recibir|si_no }}
+    </div>
+
+    <form class="verificar-item no-print" method="post" action="{% url 'taller:verificar_item' item.pk %}" data-guardar-check>
+      {% csrf_token %}
+      <label><input type="checkbox" name="verificado" value="1" {% if item.verificado_por_tecnico %}checked{% endif %}> Verificado por técnico</label>
+      <noscript><button type="submit">Guardar verificación</button></noscript>
+    </form>
+    {% if item.verificacion_reciente %}
+      <p class="ot-meta">{{ item.verificacion_reciente.get_accion_display }} · {{ item.verificacion_reciente.fecha|date:"d-m-Y H:i" }}
+        {% if item.verificacion_reciente.usuario %} · {{ item.verificacion_reciente.usuario.get_full_name|default:item.verificacion_reciente.usuario.username }}{% endif %}
+      </p>
+    {% endif %}
+    <form class="ot-diagnostico-form no-print" data-equipo-borrador="{{ item.pk }}" method="post" action="{% url 'taller:editar_diagnostico' item.pk %}">
+      {% csrf_token %}
+      <label for="diagnostico-{{ item.pk }}">Diagnóstico técnico</label>
+      <textarea id="diagnostico-{{ item.pk }}" name="diagnostico" maxlength="1000" rows="2">{{ item.diagnostico }}</textarea>
+      <label for="recomendado-{{ item.pk }}">Trabajo recomendado</label>
+      <textarea id="recomendado-{{ item.pk }}" name="trabajo_recomendado" maxlength="1000" rows="2">{{ item.trabajo_recomendado }}</textarea>
+      <p class="ot-meta" data-aviso-borrador role="status"></p>
+      <button class="btn chico" type="submit">Guardar diagnóstico</button>
+    </form>
+    <p class="no-print" style="margin-bottom:0">
+      <a class="btn chico" href="{% url 'taller:valorizar' item.pk %}">
+        <svg aria-hidden="true"><use href="#icono-lapiz"/></svg>Valorizar
+      </a>
+  {% if request.user|puede_ver_costos %}<a class="btn chico" href="{% url 'taller:costos_item' item.pk %}">Registrar costos</a>{% endif %}
+    </p>
+  </article>
+{% empty %}<p class="suave">Esta orden aún no tiene equipos.</p>
+{% endfor %}
+</section>
+
+  <section class="tarjeta no-print" id="notas">
+    <h2>Notas y observaciones</h2>
+    {% if ot.observaciones %}<p class="ot-observaciones">{{ ot.observaciones|linebreaksbr }}</p>{% endif %}
+    <form method="post" action="{% url 'taller:ot_nota' ot.numero %}">
+      {% csrf_token %}
+      <label class="solo-lectores" for="ot-nota">Nota interna</label>
+      <textarea id="ot-nota" name="texto" rows="2" maxlength="1000" placeholder="Agregar una nota interna" required></textarea>
+      <p class="ot-meta" id="ot-borrador" role="status"></p>
+      <div class="ot-nota-accion"><button class="btn" type="submit">Guardar nota</button></div>
+    </form>
+    {% if notas %}
+      <ul class="ot-notas-lista">
+      {% for nota in notas %}
+        <li><p>{{ nota.texto|linebreaksbr }}</p><small>{% if nota.autor %}{{ nota.autor.get_full_name|default:nota.autor.username }}{% else %}Usuario eliminado{% endif %} · {{ nota.creado|date:"d-m-Y H:i" }}</small></li>
+      {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+</div>
+</div>
+<div data-ot-panel id="historial">
+  <section class="tarjeta" >
+    <h2>Visitas anteriores</h2>
+    {% for item in items %}
+      <div class="ot-visita">
+    {% if item.visitas_anteriores %}
+    <details class="plegable no-print">
+      <summary>Visitas anteriores{% if item.maquina.n_serie %} · Serie {{ item.maquina.n_serie }}{% endif %}</summary>
+      <ul class="visitas-maquina">
+        {% for visita in item.visitas_anteriores %}
+        <li><a href="{{ visita.ot.get_absolute_url }}">OT {{ visita.ot.numero }}</a> · {{ visita.ot.fecha_recepcion|date:"d-m-Y" }} · Total OT {{ visita.total_ot|pesos }}
+          {% if visita.falla_reportada %}<div>{{ visita.falla_reportada }}</div>{% endif %}
+          {% if visita.diagnostico %}<div>Diagnóstico: {{ visita.diagnostico }}</div>{% endif %}
+          {% if visita.trabajo_recomendado %}<div>Trabajo recomendado: {{ visita.trabajo_recomendado }}</div>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% else %}
+      <p class="suave">Primera vez en el taller</p>
+    {% endif %}
+
+      </div>
+    {% empty %}<p class="suave">Agrega un equipo para consultar su historial.</p>{% endfor %}
+  </section>
+{% include "taller/parciales/_actividad_ot.html" %}
+</div>
+<section class="tarjeta" id="trabajos" data-ot-panel>
+  <h2>Trabajos y repuestos</h2>
+  {% if ot.fecha_trabajo %}<p class="suave">Fecha de trabajo: {{ ot.fecha_trabajo|date:"d-m-Y" }}</p>{% endif %}
+  {% if ot.monto_autorizado %}<p class="suave">Monto autorizado: {{ ot.monto_autorizado|pesos }}</p>{% endif %}
+  {% for item in items %}
+    <div class="titulo-fila ot-trabajo-cabecera">
+      <h3>{{ item.maquina }}</h3>
+      <div class="botonera no-print">
+        <a class="btn chico" href="{% url 'taller:valorizar' item.pk %}">Valorizar</a>
+        {% if request.user|puede_ver_costos %}<a class="btn chico" href="{% url 'taller:costos_item' item.pk %}">Registrar costos</a>{% endif %}
+      </div>
+    </div>
+    {% if item.lineas.all %}
+      {% regroup item.lineas.all|dictsortreversed:"tipo" by tipo as grupos %}
+      {% for grupo in grupos %}
+      <h3>{% if grupo.grouper == "repuesto" %}Repuestos{% else %}Servicios / mano de obra{% endif %}</h3>
+      <ul class="detalle-lineas">
+      {% for linea in grupo.list %}
+        <li>
+          <strong>{{ linea.descripcion }}</strong>
+          {% if linea.codigo %}<span class="suave"> · {{ linea.codigo }}</span>{% endif %}
+          <div class="suave">
+            {{ linea.cantidad|floatformat:"-2" }} × {% if linea.valor_unitario is None %}Por definir{% else %}{{ linea.valor_unitario|pesos }} · Total {{ linea.valor|pesos }}{% endif %}
+          </div>
+          {% if linea.pack_aplicado_id %}<div class="suave">Pack: {{ linea.pack_aplicado.nombre }}</div>{% endif %}
+          {% if linea.tipo == "repuesto" %}<div class="suave">Procedencia: {{ linea.get_procedencia_display|default:"Por definir" }}</div>{% endif %}
+        </li>
+      {% endfor %}
+      </ul>
+      {% endfor %}
+    {% else %}
+      <p class="suave">Sin valorizar aún.</p>
+    {% endif %}
+  {% empty %}<p class="suave">Sin trabajos registrados.</p>{% endfor %}
+</section>
+<div class="ot-dos" id="presupuesto" data-ot-panel><section class="tarjeta">
+  <h2>Presupuesto</h2>
+  {% if tiene_lineas or resumen.abono or resumen.descuento %}
+  <table class="totales">
+    <tr><th>Repuestos</th><td>{{ resumen.repuestos|pesos }}</td></tr>
+    <tr><th>Mano de obra</th><td>{{ resumen.mano_obra|pesos }}</td></tr>
+    {% if resumen.descuento %}<tr><th>Descuento</th><td>-{{ resumen.descuento|pesos }}</td></tr>{% endif %}
+    <tr><th>Neto</th><td>{{ resumen.neto|pesos }}</td></tr>
+    <tr><th>IVA 19%</th><td>{{ resumen.iva|pesos }}</td></tr>
+    <tr class="destacado"><th>Total</th><td>{{ resumen.total|pesos }}</td></tr>
+    {% if resumen.abono %}
+      <tr><th>Abono</th><td>-{{ resumen.abono|pesos }}</td></tr>
+      <tr class="destacado"><th>Saldo</th><td>{{ resumen.saldo|pesos }}</td></tr>
+    {% endif %}
+  </table>
+  <p class="suave" style="margin-bottom:0">
+    Valores ingresados netos; el IVA se suma al final.
+  </p>
+{% else %}<p class="suave">Sin valorizar aún.</p>{% endif %}
+</section>
+<section class="tarjeta no-print" id="documentos">
+  <h2>Documentos</h2>
+  <a class="btn" href="{% url 'taller:documento_previa' ot.numero %}">Preparar documento</a>
+  {% for doc in ot.documentos.all %}<p><a href="{% url 'taller:documento' doc.codigo %}">{{ doc.get_tipo_display }} · Versión {{ doc.version }} · {{ doc.creado|date:"d-m-Y H:i" }}</a></p>{% empty %}<p class="suave">Sin documentos emitidos.</p>{% endfor %}
+</section>
+</div>
+</div>
+<script src="{% static 'taller/ot-detalle.js' %}" defer></script>
+{% endblock %}

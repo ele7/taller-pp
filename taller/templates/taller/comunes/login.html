@@ -1,0 +1,25 @@
+{% load static %}
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingreso · Taller</title>
+  <link rel="stylesheet" href="{% static 'taller/estilo.css' %}">
+  <link rel="stylesheet" href="{% static 'taller/tema.css' %}">
+</head>
+<body>
+  <main>
+    <section class="tarjeta">
+      <h1>Ingresar al taller</h1>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for campo in form %}{% include "taller/parciales/_campo.html" with campo=campo %}{% endfor %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn primario" type="submit">Ingresar</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

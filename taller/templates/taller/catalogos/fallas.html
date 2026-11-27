@@ -1,0 +1,43 @@
+{% extends "taller/base_catalogos.html" %}
+{% block titulo %}Fallas frecuentes{% endblock %}
+
+{% block ancho %}max-w-3xl{% endblock %}
+
+{% block contenido %}
+<a class="btn btn-text btn-sm mb-3 gap-1 px-2" href="{% url 'taller:maestros' %}">
+  <span class="icon-[tabler--arrow-left] size-4" aria-hidden="true"></span>Catálogos
+</a>
+
+<div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-semibold">Fallas frecuentes</h1>
+    <p class="mt-1 text-sm text-neutral">Opciones que se sugieren al recibir un equipo.</p>
+  </div>
+  <a class="btn btn-primary gap-2" href="{% url 'taller:falla_nueva' %}">
+    <span class="icon-[tabler--plus] size-5" aria-hidden="true"></span>Nueva falla
+  </a>
+</div>
+
+<section class="card card-border">
+  <ul class="divide-y divide-base-300">
+    {% for falla in fallas %}
+      <li class="flex items-center gap-3 px-4 py-3">
+        <span class="min-w-0 flex-1">
+          <strong class="block truncate">{{ falla.nombre }}</strong>
+          <small class="text-sm text-neutral">{{ falla.get_tipo_maquina_display|default:"Todos los equipos" }}</small>
+        </span>
+        <a class="btn btn-sm btn-text shrink-0 gap-1" href="{% url 'taller:falla_editar' falla.pk %}">
+          <span class="icon-[tabler--pencil] size-4" aria-hidden="true"></span>Editar<span class="sr-only"> {{ falla.nombre }}</span>
+        </a>
+      </li>
+    {% empty %}
+      <li class="flex flex-col items-center gap-3 px-4 py-10 text-center">
+        <span class="flex size-12 items-center justify-center rounded-box bg-primary/10 text-primary">
+          <span class="icon-[tabler--list-details] size-7" aria-hidden="true"></span>
+        </span>
+        <p class="text-neutral">El catálogo todavía está vacío.</p>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

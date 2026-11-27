@@ -1,0 +1,50 @@
+{% extends "taller/base.html" %}
+{% load taller_extras %}
+{% block titulo %}Costos · {{ item.maquina }}{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ item.ot.get_absolute_url }}">← OT {{ item.ot.numero }}</a>
+<div class="cabecera"><div><p class="sobre-titulo">Costos internos · OT {{ item.ot.numero }}</p><h1>{{ item.maquina }}</h1><p>Ingresa costos netos reales. Vacío significa pendiente; cero significa un costo cero confirmado.</p></div></div>
+<div class="mensaje aviso">Los costos no cambian los precios de venta, no se muestran al cliente y no descuentan inventario. Para stock usa el costo histórico de lo utilizado; para encargos, el costo real de compra.</div>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <h2>Costos del itemizado</h2>
+  {{ lineas.management_form }}{{ lineas.non_form_errors }}
+  {% for form in lineas %}
+  <div class="tarjeta">
+    {% for oculto in form.hidden_fields %}{{ oculto }}{{ oculto.errors }}{% endfor %}{{ form.non_field_errors }}
+    <h2>{{ form.instance.codigo }} {{ form.instance.descripcion }}</h2>
+    <p class="suave">{{ form.instance.get_tipo_display }} · Cantidad utilizada: {{ form.instance.cantidad|floatformat:"-2" }} · Venta unitaria: {{ form.instance.valor_unitario|pesos }}</p>
+    {% if form.instance.pack_aplicado_id %}<p class="suave">Pack: {{ form.instance.pack_aplicado.nombre }}</p>{% endif %}
+    {% if form.instance.tipo == "repuesto" %}<p class="suave">Procedencia: {{ form.instance.get_procedencia_display|default:"Por definir" }}</p>{% endif %}
+    <div class="par">{% include "taller/parciales/_campo.html" with campo=form.costo_unitario %}{% include "taller/parciales/_campo.html" with campo=form.referencia_costo %}</div>
+  </div>
+  {% empty %}<div class="vacio"><p>Primero agrega repuestos o servicios al itemizado.</p><a class="btn" href="{% url 'taller:valorizar' item.pk %}">Valorizar máquina</a></div>{% endfor %}
+
+  <h2>Costos adicionales no cobrados como líneas</h2>
+  <p class="suave">Solo agrega consumos que no estén incluidos en los costos anteriores, para no contarlos dos veces.</p>
+  {{ adicionales.management_form }}{{ adicionales.non_form_errors }}
+  <div id="costos-adicionales">
+  {% for form in adicionales %}{% include "taller/parciales/_costo_adicional.html" %}{% endfor %}
+  </div>
+  <template id="plantilla-costo-adicional">{% include "taller/parciales/_costo_adicional.html" with form=adicionales.empty_form %}</template>
+  <button type="button" class="btn ancho" id="agregar-costo">Agregar otro costo adicional</button>
+  <div class="tarjeta" style="margin-top:1rem">
+    {{ confirmar.non_field_errors }}{% include "taller/parciales/_campo.html" with campo=confirmar.completos %}
+    <p class="ayuda">Sin esta confirmación, el listado mostrará «Costo pendiente». Al modificar líneas o costos, se requiere confirmar nuevamente.</p>
+  </div>
+  <div class="botonera"><button class="primario" type="submit">Guardar costos</button><a class="btn" href="{{ item.ot.get_absolute_url }}">Volver a la OT</a></div>
+</form>
+<script>
+(function () {
+  var total = document.getElementById('id_adicionales-TOTAL_FORMS');
+  document.getElementById('agregar-costo').addEventListener('click', function () {
+    var fragmento = document.createElement('div');
+    fragmento.innerHTML = document.getElementById('plantilla-costo-adicional').innerHTML.replace(/__prefix__/g, total.value);
+    var fila = fragmento.firstElementChild;
+    document.getElementById('costos-adicionales').appendChild(fila);
+    total.value = Number(total.value) + 1;
+    fila.querySelector('input:not([type="hidden"])').focus();
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,19 @@
+<svg class="solo-lectores" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    {% comment %} Iconos Lucide: clipboard-list, file-text, circle-check, package, clock. {% endcomment %}
+    <symbol id="ot-recibida" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2m4 7h4m-4 5h4m-8-5h.01M8 16h.01"/></symbol>
+    <symbol id="ot-presupuestada" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Zm-1 0v6h6M8 13h8m-8 4h8"/></symbol>
+    <symbol id="ot-aprobada" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="ot-lista" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16ZM3.3 7 12 12l8.7-5M12 22V12"/></symbol>
+    <symbol id="ot-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  </defs>
+</svg>
+
+<nav class="{{ clase_indicadores|default:'ot-indicadores' }} ot-kpis no-print" aria-label="Filtrar por estado">
+  {% for indicador in indicadores %}
+    <a class="ot-kpi {{ indicador.estado }}" href="?{{ indicador.url }}" {% if estado == indicador.estado %}aria-current="true"{% endif %}>
+      <span class="ot-kpi-icono"><svg aria-hidden="true"><use href="#ot-{{ indicador.estado }}"/></svg></span>
+      <span><strong>{{ indicador.valor }}</strong><span class="ot-kpi-etiqueta">{{ indicador.titulo }}</span></span>
+    </a>
+  {% endfor %}
+</nav>

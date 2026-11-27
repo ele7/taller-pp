@@ -1,0 +1,73 @@
+{% extends "taller/base.html" %}
+{% load taller_extras %}
+{% block titulo %}Valorizar · OT {{ item.ot.numero }}{% endblock %}
+
+{% block contenido %}
+<a class="volver" href="{{ item.ot.get_absolute_url }}">
+  <svg aria-hidden="true"><use href="#icono-atras"/></svg>OT {{ item.ot.numero }}
+</a>
+
+<div class="cabecera">
+  <div>
+    <h1>{{ item.maquina }}</h1>
+    <p class="suave" style="margin:.2rem 0 0">
+      {{ item.ot.cliente }}{% if item.falla_reportada %} · {{ item.falla_reportada }}{% endif %}
+    </p>
+  </div>
+</div>
+
+{% if packs %}
+  <div class="tarjeta">
+    <h2><svg aria-hidden="true" style="width:18px;height:18px;vertical-align:-3px"><use href="#icono-pack"/></svg>
+      Packs de mantención</h2>
+    <p class="suave" style="margin-top:0">Agrega de una vez las líneas típicas de esta máquina.
+      Los precios se copian: después se editan aquí sin tocar el maestro.</p>
+    <form method="post">
+      {% csrf_token %}
+      {{ pack_form.non_field_errors }}
+      {% include "taller/parciales/_campo.html" with campo=pack_form.pack %}
+      {% include "taller/parciales/_campo.html" with campo=pack_form.cantidad %}
+      <button type="submit" name="aplicar_pack" value="1" class="primario ancho">
+        <svg aria-hidden="true"><use href="#icono-mas"/></svg>Aplicar pack
+      </button>
+    </form>
+    <details class="plegable" style="margin-top:.5rem">
+      <summary>Qué trae cada pack</summary>
+      {% for pack in packs %}
+        <p style="margin:.6rem 0 .2rem"><b>{{ pack.nombre }}</b>
+          <span class="suave">· {{ pack.alcance }} · {{ pack.total_sugerido|pesos }} en líneas{% if pack.tiene_pendientes %} + por definir{% endif %}</span></p>
+        <ul class="suave" style="margin:.2rem 0 .6rem">
+          {% for linea in pack.lineas.all %}
+            <li>{{ linea.cantidad|floatformat:"-2" }} × {{ linea.descripcion }} —
+              {% if linea.precio_efectivo is None %}por definir{% else %}{{ linea.precio_efectivo|pesos }}{% endif %}</li>
+          {% endfor %}
+        </ul>
+      {% endfor %}
+    </details>
+  </div>
+{% endif %}
+
+<h2>Líneas</h2>
+  {% if request.user|puede_ver_costos %}<p><a class="btn" href="{% url 'taller:costos_item' item.pk %}">Registrar costos internos</a></p>{% endif %}
+{% if item.packs_aplicados.all %}
+<div class="tarjeta"><h2>Packs incluidos</h2>
+  <p class="suave">Sus componentes están en las secciones de abajo. Estos subtotales no se suman nuevamente.</p>
+  {% for aplicado in item.packs_aplicados.all %}<p><strong>{{ aplicado.codigo }} {{ aplicado.nombre }}</strong> · {{ aplicado.cantidad|floatformat:"-2" }} pack(s) · {{ aplicado.subtotal|pesos }}</p>{% endfor %}
+</div>
+{% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "taller/parciales/_lineas_editor.html" with formset=formset servicios=servicios tarjetas=True %}
+  <div class="botonera">
+    <button type="submit" class="primario">
+      <svg aria-hidden="true"><use href="#icono-guardar"/></svg>Guardar líneas
+    </button>
+    <a class="btn" href="{{ item.ot.get_absolute_url }}">Cancelar</a>
+  </div>
+</form>
+
+<p class="suave" style="margin-top:1rem">
+  Deja el valor unitario vacío si todavía no sabes el precio: la línea queda
+  marcada como <b>por definir</b> y la OT avisa que el total es un piso.
+</p>
+{% endblock %}

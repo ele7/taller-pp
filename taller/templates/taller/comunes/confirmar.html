@@ -1,0 +1,19 @@
+{% extends "taller/base.html" %}
+{% block titulo %}Confirmar{% endblock %}
+
+{% block contenido %}
+<div class="cabecera"><h1>{{ titulo }}</h1></div>
+
+<div class="tarjeta">
+  <p style="margin-top:0">{{ detalle }}</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="botonera" style="margin:0">
+      <button type="submit" class="peligro">
+        <svg aria-hidden="true"><use href="#icono-basura"/></svg>Sí, eliminar
+      </button>
+      <a class="btn" href="{{ volver }}">No, volver</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

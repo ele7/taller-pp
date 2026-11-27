@@ -1,0 +1,33 @@
+﻿{% load static taller_extras %}<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Comprobante de recepción · OT {{ ot.numero }}</title>
+  <link rel="stylesheet" href="{% static 'taller/estilo.css' %}">
+  <link rel="stylesheet" href="{% static 'taller/tema.css' %}">
+</head>
+<body>
+<main>
+  <article class="tarjeta">
+    <h1>Comprobante de recepción · OT {{ ot.numero }}</h1>
+    <p>Taller Agroforestal · Recepción del {{ ot.fecha_recepcion|date:"d-m-Y" }}</p>
+    <p><strong>Estado actual</strong> <span class="chip {{ ot.estado }}">{{ ot.get_estado_display }}</span></p>
+    {% for item in ot.items.all %}
+      <section>
+        <h2>{{ item.maquina }}</h2>
+        {% if item.falla_reportada %}<p><strong>Falla reportada</strong> {{ item.falla_reportada }}</p>{% endif %}
+        {% if item.condiciones_ingreso %}<p><strong>Condición de ingreso</strong> {{ item.condiciones_ingreso|join:", " }}</p>{% endif %}
+        {% if item.danos_observados %}<p><strong>Daños observados al recibir</strong> {{ item.danos_observados }}</p>{% endif %}
+        <p><strong>Funcionaba al recibirla</strong> {{ item.funcionando_al_recibir|si_no }}</p>
+      </section>
+    {% endfor %}
+    <figure>
+      <img src="data:image/png;base64,{{ qr }}" width="180" height="180" alt="Código QR del comprobante">
+      <figcaption>Escanea para consultar el estado de esta orden.</figcaption>
+    </figure>
+  </article>
+</main>
+</body>
+</html>

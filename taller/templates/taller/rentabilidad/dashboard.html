@@ -1,0 +1,239 @@
+{% extends "taller/base.html" %}
+{% load static taller_extras %}
+{% block titulo %}Resumen del taller{% endblock %}
+{% block atributos_body %} class="pagina-resumen"{% endblock %}
+{% block estilos_modulo %}
+<link rel="stylesheet" href="{% static 'taller/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'taller/moderno.css' %}?v=efectos">
+{% endblock %}
+{% block contenido %}
+<div class="rd">
+  {% url 'taller:ordenes' as ordenes_url %}
+  <header class="rd-top">
+    <div>
+      <h1>Resumen del taller</h1>
+      <p>Operación actual y rentabilidad del {{ desde|date:"d/m/Y" }} al {{ hasta|date:"d/m/Y" }}</p>
+    </div>
+    <nav class="rd-chips" aria-label="Período de rentabilidad">
+      {% for clave, nombre in periodos.items %}
+        <a href="?periodo={{ clave }}"{% if clave == periodo %} aria-current="page"{% endif %}>{{ nombre }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+
+  <div class="rd-acciones">
+    <a class="rd-primaria" href="{% url 'taller:recepcion' %}">Nueva OT</a>
+    <a href="{% url 'taller:clientes' %}">Buscar cliente</a>
+    <a href="{{ ordenes_url }}?estado=presupuestada">Ver presupuestos</a>
+    <a href="{{ ordenes_url }}?vista=rentabilidad&amp;estado=entregada">Ver OT entregadas</a>
+  </div>
+
+  <section class="rd-kpis" aria-label="Indicadores del taller">
+    <div class="rd-kpi"><svg aria-hidden="true"><use href="#icono-ot"/></svg><strong>{{ total_activas }}</strong><span>OT activas</span></div>
+    <div class="rd-kpi"><svg aria-hidden="true"><use href="#icono-documento"/></svg><strong>{{ flujo.1.n }}</strong><span>Presupuestos por decidir</span></div>
+    <div class="rd-kpi"><svg aria-hidden="true"><use href="#icono-maquina"/></svg><strong>{{ flujo.2.n }}</strong><span>OT aprobadas</span></div>
+    <div class="rd-kpi"><svg aria-hidden="true"><use href="#icono-lista"/></svg><strong>{{ flujo.3.n }}</strong><span>Listas para retiro</span></div>
+    <div class="rd-kpi"><svg aria-hidden="true"><use href="#icono-reporte"/></svg><strong>{{ kpis.venta }}</strong><span>Venta neta del período</span></div>
+    <div class="rd-kpi"><svg aria-hidden="true"><use href="#icono-reporte"/></svg><strong>{% if kpis.margen_pct is not None %}{{ kpis.margen_pct }}%{% else %}—{% endif %}</strong><span>Margen confirmado</span></div>
+  </section>
+
+  <div class="rd-panels">
+    <section class="rd-card">
+      <h2>Ventas y costos</h2>
+      <p class="rd-subtitulo">Últimos seis meses · CLP · OT con costos confirmados</p>
+      {% if graficar_meses %}
+        <div class="rd-ley"><span><i></i>Venta neta</span><span><i></i>Costo</span></div>
+        <ul class="rd-meses" aria-label="Ventas y costos por mes">
+          {% for mes in meses %}
+            <li title="{{ mes.etiqueta }} · Venta {{ mes.venta|pesos }} · Costo {{ mes.costo|pesos }}">
+              <span class="solo-lectores">Venta {{ mes.venta|pesos }}, costo {{ mes.costo|pesos }}</span>
+              <div class="rd-par" aria-hidden="true">
+                <span style="--altura:{{ mes.alto_venta }}%"></span>
+                <span style="--altura:{{ mes.alto_costo }}%"></span>
+              </div>
+              <span class="rd-mes-et">{{ mes.etiqueta }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="rd-vacio">Se necesitan entregas con costos confirmados en al menos dos meses.</p>
+      {% endif %}
+    </section>
+
+    <section class="rd-card">
+      <h2>Órdenes por estado</h2>
+      <p class="rd-subtitulo">Distribución de las {{ total_activas }} OT activas</p>
+      <ul class="rd-distribucion">
+        {% for etapa in flujo %}
+          <li class="rd-{{ etapa.estado }}">
+            <a href="{{ ordenes_url }}?estado={{ etapa.estado }}"><i aria-hidden="true"></i>{{ etapa.nombre }}</a>
+            <strong>{{ etapa.n }}</strong>
+            <progress aria-label="{{ etapa.nombre }}" value="{{ etapa.n }}" max="{{ total_activas|default:1 }}"></progress>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+    <section class="rd-card rd-metricas" aria-labelledby="rd-titulo-metricas">
+      <h2 id="rd-titulo-metricas">Resultados del período</h2>
+      <dl>
+        <div>
+          <dt>OT entregadas</dt>
+          <dd>{{ kpis.n }}</dd>
+          <dd class="rd-metrica-nota">Con fecha de entrega registrada</dd>
+        </div>
+        <div>
+          <dt>Costos confirmados</dt>
+          <dd>{{ kpis.costo_confirmado|default_if_none:"—" }}</dd>
+          <dd class="rd-metrica-nota">De OT entregadas</dd>
+        </div>
+        <div>
+          <dt>OT con margen calculado</dt>
+          <dd>{{ kpis.n_confirmadas }} <small>de {{ kpis.n }}</small></dd>
+          <dd class="rd-metrica-nota">Con venta y costos completos</dd>
+        </div>
+        <div>
+          <dt>Aprobación de presupuestos</dt>
+          <dd>{% if presupuestos.aprobacion != None %}{{ presupuestos.aprobacion }}%{% else %}—{% endif %}</dd>
+          <dd class="rd-metrica-nota">Entre aprobados y rechazados</dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+
+  <div class="rd-operacion">
+    <div class="rd-columna">
+      <section class="rd-card">
+        <h2>Seguimiento operativo</h2>
+        <p class="rd-subtitulo">Estado actual de las órdenes de trabajo</p>
+        <div class="rd-flujo">
+          {% for etapa in flujo %}
+            <a class="rd-etapa rd-{{ etapa.estado }}" href="{{ ordenes_url }}?estado={{ etapa.estado }}">
+              <span>{{ etapa.nombre }}</span><strong>{{ etapa.n }}</strong>
+              <span class="rd-pista" aria-hidden="true"><i style="--avance:{{ etapa.pct }}%"></i></span>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+  <div class="rd-card rd-recientes" tabindex="0" role="region" aria-labelledby="rd-titulo-recientes">
+    <table>
+      <caption id="rd-titulo-recientes">Últimas órdenes de trabajo</caption>
+      <thead>
+        <tr>
+          <th scope="col">OT</th>
+          <th scope="col">Cliente</th>
+          <th scope="col">Equipos</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Técnico</th>
+          <th scope="col">Recepción</th>
+          <th scope="col">Entrega</th>
+          <th scope="col" class="rd-importe">Venta neta</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fila in ultimas %}
+          <tr>
+            <th scope="row"><a href="{{ fila.ot.get_absolute_url }}">OT {{ fila.ot.numero }}</a></th>
+            <td>{{ fila.ot.cliente }}</td>
+            <td>{{ fila.equipos|default:"—" }}</td>
+            <td><span class="rd-estado">{{ fila.ot.get_estado_display }}</span></td>
+            <td>{{ fila.ot.tecnico|default:"—" }}</td>
+            <td>{{ fila.ot.fecha_recepcion|date:"d-m-Y" }}</td>
+            <td>{{ fila.entrega|date:"d-m-Y"|default:"—" }}</td>
+            <td class="rd-importe">{{ fila.venta|pesos }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8">Sin órdenes de trabajo.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+    </div>
+    <aside class="rd-card rd-alertas">
+      <h2>Alertas operativas</h2>
+      <p class="rd-subtitulo">Órdenes que requieren atención</p>
+      {% for alerta in atencion %}
+        <div class="rd-alerta">
+          <span class="rd-alerta-icono{% if alerta.n %} rd-alerta-activa{% endif %}" aria-hidden="true">{{ alerta.icono }}</span>
+          <div><strong>{{ alerta.txt }}</strong>
+            {% if alerta.ots %}<div class="rd-ots">{% for ot in alerta.ots %}<a href="{{ ot.url }}">OT {{ ot.numero }}</a>{% endfor %}</div>{% endif %}
+          </div>
+          <b>{{ alerta.n }}</b>
+        </div>
+      {% endfor %}
+      <dl class="rd-cobro">
+        {% if kpis.comparacion is not None %}
+          <div><dt>Venta frente al mes anterior</dt><dd>{% if kpis.comparacion > 0 %}+{% endif %}{{ kpis.comparacion }}%</dd></div>
+        {% endif %}
+        <div><dt>Por cobrar al retiro</dt><dd>{{ kpis.por_cobrar }}</dd></div>
+        <div><dt>Ticket promedio</dt><dd>{{ kpis.ticket }}</dd></div>
+        <div><dt>Margen confirmado</dt><dd>{{ kpis.margen }}</dd></div>
+      </dl>
+      {% if entregadas_sin_fecha %}
+        <p class="rd-nota">OT entregadas sin fecha registrada: {{ entregadas_sin_fecha }}.</p>
+      {% endif %}
+    </aside>
+  </div>
+
+  <details class="rd-detalle">
+    <summary>Detalle de rentabilidad y presupuestos</summary>
+    <div class="rd-grid">
+    <section class="rd-card">
+      <h2>¿De dónde sale la ganancia?</h2>
+      {% if suficientes %}
+        {% for f in mezcla %}
+          <div class="rd-fila"><span>{{ f.nombre }}</span><div class="rd-barra{% if f.negativo %} malo{% endif %}" style="width:{{ f.ancho }}%"></div><span>{{ f.txt }} · {{ f.pct }}%</span></div>
+        {% endfor %}
+        <p class="rd-nota">Ganancia en pesos y margen sobre lo vendido de cada tipo.</p>
+        <h2 class="rd-sep">Margen por tipo de máquina</h2>
+        {% for t in tipos %}
+          <div class="rd-fila"><span>{{ t.nombre }}</span><div class="rd-barra{% if t.bajo %} alerta{% endif %}" style="width:{{ t.ancho }}%"></div><span>{{ t.pct }}%</span></div>
+        {% endfor %}
+      {% else %}
+        <p class="rd-vacio">Se necesitan al menos {{ min_ot }} OT entregadas con costos confirmados en el período.</p>
+      {% endif %}
+    </section>
+
+    <section class="rd-card">
+      <h2>Presupuestos del período</h2>
+      {% if presupuestos %}
+        {% for f in presupuestos.filas %}
+          <div class="rd-fila"><span>{{ f.nombre }}</span><div class="rd-barra {{ f.clase }}" style="width:{{ f.ancho }}%"></div><span>{{ f.valor }}</span></div>
+        {% endfor %}
+        {% if presupuestos.aprobacion is not None %}<p class="rd-nota">{{ presupuestos.aprobacion }}% de aprobación entre los presupuestos decididos.</p>{% endif %}
+      {% else %}
+        <p class="rd-vacio">Se calcula con el historial de estados, que se registra desde ahora.</p>
+      {% endif %}
+      <h2 class="rd-sep">Tiempo promedio por etapa</h2>
+      {% for t in tiempos %}
+        <div class="rd-fila"><span>{{ t.nombre }}</span><div class="rd-barra{% if t.lento %} alerta{% endif %}" style="width:{{ t.ancho }}%"></div><span>{{ t.txt }}</span></div>
+      {% empty %}
+        <p class="rd-vacio">Aparece cuando haya al menos 3 OT con historial completo.</p>
+      {% endfor %}
+    </section>
+
+    <section class="rd-card">
+      <h2 class="rd-sep">Mejores clientes del año</h2>
+      {% for c in clientes %}
+        <div class="rd-fila"><span title="{{ c.nombre }}">{{ c.nombre }}</span><div class="rd-barra" style="width:{{ c.ancho }}%"></div><span>{{ c.txt }}</span></div>
+      {% empty %}
+        <p class="rd-vacio">Sin OT entregadas este año.</p>
+      {% endfor %}
+    </section>
+    </div>
+  </details>
+</div>
+<div class="rd-selector-fuente no-print" hidden>
+  <label for="rd-fuente">Fuente</label>
+  <select id="rd-fuente">
+    <option>Inter</option>
+    <option>Manrope</option>
+    <option>Plus Jakarta Sans</option>
+    <option>Figtree</option>
+    <option>Outfit</option>
+    <option>DM Sans</option>
+  </select>
+</div>
+<script src="{% static 'taller/fuente-dashboard.js' %}" defer></script>
+<script src="{% static 'taller/pestanas.js' %}" defer></script>
+{% endblock %}

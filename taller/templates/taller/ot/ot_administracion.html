@@ -1,0 +1,146 @@
+{% extends "taller/base.html" %}
+{% load static taller_extras %}
+{% block titulo %}Órdenes de trabajo{% endblock %}
+
+{% block atributos_body %} class="pagina-ordenes"{% endblock %}
+{% block estilos_modulo %}<link rel="stylesheet" href="{% static 'taller/ordenes.css' %}?v=erp">{% endblock %}
+
+{% block contenido %}
+<div class="ot-admin">
+<div class="cabecera panel-cabecera">
+  <div>
+    <h1>Órdenes de trabajo</h1>
+    <p class="suave">{{ pagina.paginator.count }} de {{ total_ots }} órdenes registradas</p>
+  </div>
+  <div class="acciones no-print">
+    <a class="btn primario" href="{% url 'taller:recepcion' %}">
+      <svg aria-hidden="true"><use href="#icono-mas"/></svg>Nueva OT
+    </a>
+  </div>
+</div>
+
+<nav class="ot-pestanas no-print" aria-label="Vistas de órdenes">
+  <a href="?{{ enlaces_vistas.operativa }}" {% if vista == "operativa" %}aria-current="page"{% endif %}>Vista general</a>
+  {% if request.user|puede_ver_costos %}<a href="?{{ enlaces_vistas.rentabilidad }}" {% if vista == "rentabilidad" %}aria-current="page"{% endif %}>Rentabilidad</a>{% endif %}
+</nav>
+
+{% block indicadores_ordenes %}{% include "taller/ot/_indicadores.html" %}{% endblock %}
+{% if retiros_pendientes %}
+  <aside class="ot-retiros no-print" aria-label="Retiros pendientes">
+    <svg aria-hidden="true"><use href="#ot-clock"/></svg>
+    <div><strong>Equipos pendientes de retiro</strong><p>{{ retiros_pendientes }} OT lista{{ retiros_pendientes|pluralize }} para retiro hace 15 días o más.</p></div>
+    <a class="btn" href="?retiro=15&amp;vista={{ vista }}">Ver pendientes</a>
+  </aside>
+{% endif %}
+
+<section class="tarjeta panel-busqueda no-print" aria-labelledby="titulo-busqueda">
+  <h2 id="titulo-busqueda"><svg aria-hidden="true"><use href="#icono-filtro"/></svg>Buscar y filtrar órdenes</h2>
+  <form method="get" role="search" aria-label="Buscar órdenes de trabajo" class="filtros-ot">
+    <input type="hidden" name="vista" value="{{ vista }}">
+    {{ filtros.non_field_errors }}
+    <div class="campo filtro-texto">
+      <label for="id_q">Buscar una orden</label>
+      <input type="search" name="q" id="id_q" value="{{ filtros.q.value|default_if_none:'' }}" placeholder="N° de OT, cliente, equipo o serie…" maxlength="200">
+      {{ filtros.q.errors }}
+    </div>
+    {% include "taller/parciales/_campo.html" with campo=filtros.estado %}
+    {% include "taller/parciales/_campo.html" with campo=filtros.tipo %}
+    {% include "taller/parciales/_campo.html" with campo=filtros.maquina %}
+    {% include "taller/parciales/_campo.html" with campo=filtros.desde %}
+    {% include "taller/parciales/_campo.html" with campo=filtros.hasta %}
+    {% include "taller/parciales/_campo.html" with campo=filtros.retiro %}
+    {% include "taller/parciales/_campo.html" with campo=filtros.orden %}
+    <div class="filtros-acciones">
+      <a class="btn" href="?vista={{ vista }}">Limpiar</a>
+      <button type="submit" class="primario"><svg aria-hidden="true"><use href="#icono-buscar"/></svg>Buscar</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel-ordenes" aria-labelledby="titulo-ordenes">
+  {% if vista == "rentabilidad" %}<p class="suave">Importes netos de IVA, con descuento aplicado a la venta. Los presupuestos muestran rentabilidad prevista; no representan ventas realizadas.</p>{% endif %}
+  <div class="seccion-cabecera">
+    <div>
+      <h2 id="titulo-ordenes">Listado de órdenes</h2>
+      {% if filtros_validos %}<p class="suave conteo-resultados">{{ pagina.paginator.count }} {% if pagina.paginator.count == 1 %}orden{% else %}órdenes{% endif %}{% if filtros_activos %} que coincide{{ pagina.paginator.count|pluralize:"n" }} con tus filtros{% else %} registrada{{ pagina.paginator.count|pluralize:"s" }}{% endif %}</p>{% endif %}
+    </div>
+    {% if pagina %}
+      <div class="ot-exportacion no-print" hidden data-ot-exportacion>
+        <label class="ot-seleccionar-pagina"><input type="checkbox" data-ot-todas> Seleccionar p?gina</label>
+        <span aria-live="polite" data-ot-conteo></span>
+        <button class="btn" type="button" data-ot-exportar>Exportar página CSV</button>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if pagina %}
+  <div class="ot-admin-scroll" tabindex="0" role="region" aria-label="Tabla de órdenes; desliza horizontalmente para ver todas las columnas">
+    <table class="{% block clase_tabla %}ot-admin-tabla {{ vista }}{% endblock %}" role="table">
+      <caption class="solo-lectores">Listado de órdenes de trabajo. Abre una orden para consultar su detalle.</caption>
+      <thead role="rowgroup">
+        <tr role="row">
+          <th scope="col" class="ot-seleccion no-print" hidden><input type="checkbox" aria-label="Seleccionar todas las órdenes de esta página" data-ot-todas></th>
+          <th scope="col">OT</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">Máquina</th>
+          <th scope="col">Cliente</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Técnico</th>
+          {% if vista == "rentabilidad" %}<th scope="col" role="columnheader" class="ot-importe">Costo neto</th>{% endif %}
+          <th scope="col" role="columnheader" class="ot-importe">Venta neta</th>
+          {% if vista == "rentabilidad" %}<th scope="col" role="columnheader" class="ot-importe">Utilidad bruta</th><th scope="col" role="columnheader" class="ot-importe">Margen</th>{% endif %}
+          <th scope="col">Fecha</th>
+          <th scope="col" role="columnheader" class="no-print">Acciones</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {% for ot in pagina %}
+        <tr role="row">
+          <td role="cell" class="ot-seleccion no-print" hidden><input type="checkbox" aria-label="Seleccionar OT {{ ot.numero }}" data-ot-fila></td>
+          <th scope="row" role="rowheader" class="orden-numero"><a href="{{ ot.get_absolute_url }}">OT {{ ot.numero }}</a>{% if ot.antiguedad %}<small class="suave">{{ ot.antiguedad }}</small>{% endif %}</th>
+          <td role="cell" data-etiqueta="Tipo de OT"><span class="tipo-trabajo">{{ ot.get_tipo_display }}</span></td>
+          <td role="cell" data-etiqueta="Máquinas"><ul class="orden-maquinas">{% for item in ot.items.all %}<li class="equipo-lista"><svg class="equipo-mini" aria-hidden="true"><use href="#equipo-{{ item.maquina.tipo }}"/></svg><div><a href="{{ item.maquina.get_absolute_url }}"><strong>{{ item.maquina.get_tipo_display }}</strong></a><span>{{ item.maquina.marca|default:"" }} {{ item.maquina.modelo }}</span></div></li>{% empty %}<li class="suave">Sin máquinas</li>{% endfor %}</ul></td>
+          <td role="cell" data-etiqueta="Cliente" class="orden-cliente">{{ ot.cliente }}</td>
+          <td role="cell" data-etiqueta="Estado"><span class="chip {{ ot.estado }}">{{ ot.get_estado_display }}</span></td>
+          <td data-etiqueta="Técnico" class="ot-admin-tecnico">{% if ot.tecnico %}{% firstof ot.tecnico.get_full_name ot.tecnico.username %}{% else %}<span class="suave">Sin asignar</span>{% endif %}</td>
+          {% if vista == "rentabilidad" %}
+          <td role="cell" data-etiqueta="Costo neto" class="ot-importe">{% if ot.rentabilidad.costo_pendiente %}<span class="finanza pendiente">Costo pendiente</span>{% else %}{{ ot.rentabilidad.costo|pesos }}{% endif %}</td>
+          {% endif %}
+          <td role="cell" data-etiqueta="Venta neta" class="ot-importe">{% if ot.rentabilidad.venta_pendiente %}<span class="finanza pendiente">Venta pendiente</span>{% else %}{{ ot.rentabilidad.venta|pesos }}{% endif %}{% if ot.rentabilidad.presupuesto %}<span class="orden-tipo">Presupuesto</span>{% endif %}</td>
+          {% if vista == "rentabilidad" %}
+          <td role="cell" data-etiqueta="Utilidad bruta" class="ot-importe"><span class="finanza {{ ot.rentabilidad.estado }}">{% if ot.rentabilidad.costo_pendiente %}Costo pendiente{% elif ot.rentabilidad.venta_pendiente %}Venta pendiente{% else %}{% if ot.rentabilidad.utilidad > 0 %}+{% endif %}{{ ot.rentabilidad.utilidad|pesos }}{% endif %}</span></td>
+          <td role="cell" data-etiqueta="Margen" class="ot-importe"><span class="finanza {{ ot.rentabilidad.estado }}">{% if ot.rentabilidad.costo_pendiente %}Costo pendiente{% elif ot.rentabilidad.venta_pendiente %}Venta pendiente{% elif ot.rentabilidad.margen is None %}No aplica{% else %}{% if ot.rentabilidad.margen > 0 %}+{% endif %}{{ ot.rentabilidad.margen|floatformat:"2" }} %{% endif %}</span></td>
+          {% endif %}
+          <td role="cell" data-etiqueta="Recepción"><time datetime="{{ ot.fecha_recepcion|date:'Y-m-d' }}">{{ ot.fecha_recepcion|date:"d-m-Y" }}</time></td>
+          <td role="cell" data-etiqueta="Acciones" class="orden-acciones no-print">
+            {% include "taller/ot/_acciones_listado.html" %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="vacio">
+    <svg aria-hidden="true"><use href="#icono-ot"/></svg>
+    {% if not filtros_validos %}
+      <h2>Revisa los filtros</h2><p>Corrige los datos indicados y vuelve a buscar.</p>
+    {% elif filtros_activos %}
+      <h2>No encontramos órdenes</h2><p>Prueba con otro dato o limpia los filtros para ver todas las órdenes.</p>
+      <a class="btn" href="?vista={{ vista }}">Limpiar filtros</a>
+    {% else %}
+      <h2>Aún no hay órdenes registradas</h2><p>Comienza recibiendo la primera máquina del taller.</p>
+      <a class="btn primario" href="{% url 'taller:recepcion' %}"><svg aria-hidden="true"><use href="#icono-mas"/></svg>Nueva OT</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <nav class="paginacion no-print" aria-label="Páginas de órdenes">
+    {% if pagina.has_previous %}<a class="btn" href="?{{ parametros }}&amp;p={{ pagina.previous_page_number }}">← Anterior</a>{% else %}<span class="btn ot-admin-deshabilitado" aria-disabled="true">← Anterior</span>{% endif %}
+    <span>{{ pagina.paginator.count }} registro{{ pagina.paginator.count|pluralize:"s" }} · Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} · 25 por página</span>
+    {% if pagina.has_next %}<a class="btn" href="?{{ parametros }}&amp;p={{ pagina.next_page_number }}">Siguiente →</a>{% else %}<span class="btn ot-admin-deshabilitado" aria-disabled="true">Siguiente →</span>{% endif %}
+  </nav>
+</section>
+</div>
+<script src="{% static 'taller/ordenes.js' %}" defer></script>
+{% endblock %}

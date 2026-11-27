@@ -1,0 +1,109 @@
+{% extends "taller/base.html" %}
+{% load static taller_extras %}
+{% block titulo %}{{ cliente.nombre }} · Cliente{% endblock %}
+{% block estilos_modulo %}<link rel="stylesheet" href="{% static 'taller/clientes.css' %}">{% endblock %}
+{% block contenido %}
+<div class="clientes-erp cl-ficha">
+  <a class="volver" href="{% url 'taller:clientes' %}"><svg aria-hidden="true"><use href="#icono-atras"/></svg>Clientes</a>
+  <header class="tarjeta cl-ficha-cabecera">
+    <div class="cl-encabezado">
+      <div class="cl-identidad"><span aria-hidden="true">{{ cliente.nombre|first|upper }}</span><div>
+        <h1>{{ cliente.nombre }}</h1>
+        <p class="suave">Cliente desde el {{ cliente.creado|date:"d-m-Y" }}{% if cliente.comuna %} · {{ cliente.comuna }}{% endif %}</p>
+      </div></div>
+      <div class="botonera">
+        <a class="btn" href="{% url 'taller:cliente_editar' cliente.pk %}">Editar cliente</a>
+        {% if cliente.telefono_whatsapp %}<a class="btn" href="https://wa.me/{{ cliente.telefono_whatsapp }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+        <a class="btn" href="{% url 'taller:maquina_nueva' cliente.pk %}">Agregar máquina</a>
+        <a class="btn primario" href="{% url 'taller:recepcion' %}?cliente={{ cliente.pk }}">+ Nueva OT</a>
+      </div>
+    </div>
+    <dl class="cl-contactos">
+      <div><dt>RUT</dt><dd>{{ cliente.rut|default:"Pendiente" }}</dd></div>
+      {% if cliente.telefono %}<div><dt>Teléfono</dt><dd>{% if cliente.telefono_whatsapp %}<a href="tel:+{{ cliente.telefono_whatsapp }}">{{ cliente.telefono }}</a>{% else %}{{ cliente.telefono }}{% endif %}</dd></div>{% endif %}
+      {% if cliente.correo %}<div><dt>Correo</dt><dd><a href="mailto:{{ cliente.correo }}">{{ cliente.correo }}</a></dd></div>{% endif %}
+      {% if cliente.direccion %}<div><dt>Dirección</dt><dd>{{ cliente.direccion }}</dd></div>{% endif %}
+    </dl>
+  </header>
+  <nav class="cl-ficha-nav" aria-label="Secciones de la ficha">
+    {% for valor, etiqueta in secciones.items %}
+      <a href="?seccion={{ valor }}" {% if seccion == valor %}aria-current="page"{% endif %}>{{ etiqueta }}</a>
+    {% endfor %}
+  </nav>
+  {% if seccion == "resumen" %}
+  <dl class="cl-indicadores">
+    <div><dt>Equipos registrados</dt><dd><a href="?seccion=maquinas">{{ n_maquinas }}</a></dd></div>
+    <div><dt>Órdenes totales</dt><dd><a href="?seccion=ordenes">{{ n_ots }}</a></dd></div>
+    <div><dt>Órdenes activas</dt><dd><a href="?seccion=ordenes&amp;estado=activas">{{ n_activas }}</a></dd></div>
+    <div><dt>Último ingreso</dt><dd>{% if ultima %}<a href="{{ ultima.get_absolute_url }}">{{ ultima.fecha_recepcion|date:"d-m-Y" }}</a>{% else %}—{% endif %}</dd></div>
+  </dl>
+  {% endif %}
+
+  <div class="cl-ficha-paneles {% if seccion == 'resumen' %}cl-resumen-grid{% endif %}">
+  {% if seccion == "resumen" or seccion == "maquinas" %}
+  <section class="tarjeta">
+    <div class="titulo-fila"><h2>Máquinas y equipos</h2>{% if seccion == 'resumen' and n_maquinas %}<a href="?seccion=maquinas">Ver todos</a>{% endif %}</div>
+    <ul class="cl-registros">
+      {% for maquina in maquinas %}
+        {% if seccion == "maquinas" or forloop.counter <= 4 %}
+        <li>
+          <span class="cl-equipo-icono"><svg aria-hidden="true"><use href="#equipo-{{ maquina.tipo }}"/></svg></span>
+          <div><strong><a href="{{ maquina.get_absolute_url }}">{{ maquina }}</a></strong>
+          {% if maquina.n_serie %}<p class="suave">Serie {{ maquina.n_serie }}</p>{% endif %}</div>
+          <a class="btn chico" href="{{ maquina.get_absolute_url }}">Historial · {{ maquina.visitas }} OT</a>
+          <a class="btn chico" href="{% url 'taller:maquina_editar' maquina.pk %}">Editar</a>
+        </li>
+        {% endif %}
+      {% empty %}<li>Sin máquinas registradas.</li>{% endfor %}
+    </ul>
+    {% if seccion == "maquinas" %}{% include "taller/parciales/_clientes_paginas.html" with pagina=maquinas %}{% endif %}
+  </section>
+  {% endif %}
+
+  {% if seccion == "resumen" or seccion == "ordenes" %}
+  <section class="tarjeta">
+    <div class="titulo-fila"><h2>{% if seccion == "resumen" %}Órdenes recientes{% elif request.GET.estado == "activas" %}Órdenes activas{% else %}Órdenes de trabajo{% endif %}</h2>
+      {% if seccion == 'resumen' and n_ots or request.GET.estado == "activas" %}<a href="?seccion=ordenes">Ver todas</a>{% endif %}</div>
+    <ul class="cl-registros">
+      {% for ot in ots %}
+      <li>
+        <div><strong><a href="{{ ot.get_absolute_url }}">OT {{ ot.numero }}</a></strong>
+          <p class="suave">{{ ot.fecha_recepcion|date:"d-m-Y" }}{% for item in ot.items.all %} · {{ item.maquina }}{% endfor %}</p></div>
+        <span class="chip {{ ot.estado }}">{{ ot.get_estado_display }}</span>
+      </li>
+      {% empty %}<li>Sin órdenes de trabajo.</li>{% endfor %}
+    </ul>
+    {% if seccion == "ordenes" %}{% include "taller/parciales/_clientes_paginas.html" with pagina=ots %}{% endif %}
+  </section>
+  {% endif %}
+
+  {% if seccion == "documentos" %}
+  <section class="tarjeta">
+    <h2>Presupuestos y comprobantes</h2>
+    <ul class="cl-registros">
+      {% for doc in documentos %}<li>
+        <div><strong><a href="{% url 'taller:documento' doc.codigo %}">{{ doc.get_tipo_display }}</a></strong>
+          <p class="suave"><a href="{{ doc.ot.get_absolute_url }}">OT {{ doc.ot.numero }}</a> · Versión {{ doc.version }} · {{ doc.creado|date:"d-m-Y H:i" }}</p></div>
+        <a class="btn chico" href="{% url 'taller:documento_pdf' doc.codigo %}">Descargar PDF</a>
+      </li>{% empty %}<li>Sin presupuestos ni comprobantes emitidos.</li>{% endfor %}
+    </ul>
+    {% include "taller/parciales/_clientes_paginas.html" with pagina=documentos %}
+  </section>
+  {% endif %}
+
+  {% if seccion == "actividad" %}
+  <section class="tarjeta">
+    <h2>Actividad del cliente</h2>
+    <ol class="cl-registros">
+      {% for evento in actividad %}<li>
+        <div><strong>{{ evento.etiqueta }} · <a href="{{ evento.ot.get_absolute_url }}">OT {{ evento.ot.numero }}</a></strong>
+        <p class="suave">{{ evento.fecha|date:"d-m-Y H:i" }}{% if evento.usuario %} · {{ evento.usuario.get_full_name|default:evento.usuario.username }}{% endif %}</p></div>
+      </li>{% empty %}<li>Todavía no hay cambios de estado registrados.</li>{% endfor %}
+      {% if not actividad.has_next %}<li><div><strong>Cliente registrado</strong><p class="suave">{{ cliente.creado|date:"d-m-Y H:i" }}</p></div></li>{% endif %}
+    </ol>
+    {% include "taller/parciales/_clientes_paginas.html" with pagina=actividad %}
+  </section>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% load taller_extras %}<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <title>{{ d.titulo }} · OT {{ d.numero }}</title>
+  <style>
+    @page { size: A4; margin: 16mm 13mm 19mm; @bottom-left { content: "OT {{ d.numero }} · {{ d.titulo }}"; font: 9pt sans-serif; color: #555; } @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 9pt sans-serif; color: #555; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 10pt/1.45 sans-serif; color: #26362f; }
+    h1 { font-size: 19pt; color: #17634e; margin: 0 0 2mm; }
+    h2 { font-size: 12pt; margin: 0 0 3mm; }
+    h3 { font-size: 10pt; background: #edf3ed; padding: 2mm; margin: 4mm 0 0; break-after: avoid; }
+    p { margin: 1mm 0; }
+    .cabecera-pdf { border-bottom: 2px solid #17634e; padding-bottom: 5mm; margin-bottom: 5mm; }
+    .cabecera-pdf table, .cabecera-pdf td { border: 0; padding: 0; }
+    .documento-meta { text-align: right; width: 43%; }
+    .aviso-borrador { padding: 3mm; border: 1px solid #97641e; color: #795113; margin-bottom: 5mm; }
+    .cliente-pdf { border: 1px solid #d8e1d8; padding: 4mm; margin-bottom: 5mm; }
+    .maquina-pdf { margin-bottom: 6mm; }
+    .maquina-titulo { border-bottom: 1px solid #17634e; padding-bottom: 2mm; break-after: avoid; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; }
+    th, td { padding: 2mm 1.5mm; border-bottom: 1px solid #dce3dc; vertical-align: top; overflow-wrap: anywhere; }
+    th { text-align: left; font-size: 9pt; background: #f5f7f4; }
+    .codigo { width: 13%; } .descripcion { width: 36%; } .cantidad { width: 11%; } .precio { width: 20%; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .secundario { font-size: 9pt; color: #526155; }
+    .subtotal-maquina { text-align: right; font-weight: bold; margin-top: 3mm; break-before: avoid; break-inside: avoid; }
+    .resumen-packs { border-left: 2px solid #afc8b6; padding-left: 3mm; margin-top: 3mm; }
+    .observaciones { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .cierre { margin-top: 5mm; }
+    .totales-pdf { width: 65%; margin: 3mm 0 0 auto; break-inside: avoid; }
+    .totales-pdf th, .totales-pdf td { padding-top: 1.2mm; padding-bottom: 1.2mm; }
+    .totales-pdf th { width: 65%; background: none; font-weight: normal; }
+    .total-fuerte th, .total-fuerte td { border-top: 2px solid #17634e; font-weight: bold; font-size: 12pt; color: #17634e; }
+    .nota-final { margin-top: 3mm; font-size: 9pt; break-before: avoid; break-inside: avoid; }
+    @media screen { body { max-width: 210mm; padding: 20px; margin: auto; background: white; } }
+  </style>
+</head>
+<body>
+  {% if d.borrador %}<div class="aviso-borrador"><strong>VISTA PREVIA · BORRADOR</strong><br>No es un documento emitido.{% if d.errores %} Hay datos pendientes; los importes son provisionales.{% endif %}</div>{% endif %}
+  <header class="cabecera-pdf">
+    <table><tr>
+      <td><h1>{{ d.taller.nombre|default:"Datos del taller pendientes" }}</h1><p>RUT: {{ d.taller.rut|default:"Por completar" }}</p><p>{{ d.taller.direccion }}</p><p>{{ d.taller.telefono }}{% if d.taller.correo %} · {{ d.taller.correo }}{% endif %}</p></td>
+      <td class="documento-meta"><h2>{{ d.titulo }}</h2><p><strong>OT {{ d.numero }}</strong>{% if d.version %} · Versión {{ d.version }}{% endif %}</p><p>{{ d.fecha }}</p><p>Recepción: {{ d.recepcion }}</p></td>
+    </tr></table>
+  </header>
+  <section class="cliente-pdf">
+    <h2>Cliente</h2><p><strong>{{ d.cliente.nombre }}</strong></p>
+    {% if d.cliente.rut %}<p>RUT: {{ d.cliente.rut }}</p>{% endif %}
+    {% if d.cliente.telefono %}<p>Teléfono: {{ d.cliente.telefono }}</p>{% endif %}
+    {% if d.cliente.correo %}<p>{{ d.cliente.correo }}</p>{% endif %}
+    {% if d.cliente.direccion or d.cliente.comuna %}<p>{{ d.cliente.direccion }}{% if d.cliente.direccion and d.cliente.comuna %}, {% endif %}{{ d.cliente.comuna }}</p>{% endif %}
+  </section>
+  {% for maquina in d.maquinas %}
+  <section class="maquina-pdf">
+    <h2 class="maquina-titulo">Máquina {{ forloop.counter }} · {{ maquina.nombre }}</h2>
+    {% if maquina.serie %}<p>Serie: {{ maquina.serie }}</p>{% endif %}
+    {% if maquina.falla %}<p class="observaciones">Falla reportada: {{ maquina.falla }}</p>{% endif %}
+    {% for bloque in maquina.bloques %}
+    {% if bloque.lineas %}
+    <h3>{{ bloque.titulo }}</h3>
+    <table>
+      <thead><tr><th class="codigo">Código</th><th class="descripcion">Descripción</th><th class="num cantidad">Cant.</th><th class="num precio">Unitario neto</th><th class="num precio">Subtotal neto</th></tr></thead>
+      <tbody>
+      {% for linea in bloque.lineas %}
+        <tr><td>{{ linea.codigo|default:"—" }}</td><td>{{ linea.descripcion }}{% if linea.pack %}<div class="secundario">Pack: {{ linea.pack }}</div>{% endif %}</td><td class="num">{{ linea.cantidad|floatformat:"-2" }}</td><td class="num">{% if linea.unitario is None %}Por definir{% else %}{{ linea.unitario|pesos }}{% endif %}</td><td class="num">{{ linea.subtotal|pesos }}</td></tr>
+      {% empty %}<tr><td colspan="5">Sin líneas en esta sección.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <p class="num secundario">Subtotal {{ bloque.titulo|lower }}: {{ bloque.subtotal|pesos }}</p>
+    {% endif %}
+    {% endfor %}
+    {% if maquina.packs %}<div class="resumen-packs secundario"><strong>Packs incluidos en el detalle anterior — no se suman nuevamente</strong>{% for pack in maquina.packs %}<p>{{ pack.codigo }} {{ pack.nombre }}{% if pack.descripcion %} · {{ pack.descripcion }}{% endif %}<br>Cantidad: {{ pack.cantidad|floatformat:"-2" }} · Unitario de referencia: {{ pack.unitario|pesos }} · Subtotal: {{ pack.subtotal|pesos }}</p>{% endfor %}</div>{% endif %}
+    <p class="subtotal-maquina">Subtotal neto de la máquina: {{ maquina.subtotal|pesos }}</p>
+  </section>
+  {% endfor %}
+  <section class="cierre">
+    {% if d.observaciones %}<h2>Observaciones</h2><p class="observaciones">{{ d.observaciones }}</p>{% endif %}
+    <table class="totales-pdf">
+      <tr><th>Total repuestos</th><td class="num">{{ d.totales.repuestos|pesos }}</td></tr>
+      <tr><th>Total mano de obra</th><td class="num">{{ d.totales.mano_obra|pesos }}</td></tr>
+      <tr><th>Subtotal</th><td class="num">{{ d.totales.subtotal|pesos }}</td></tr>
+      <tr><th>Descuento neto</th><td class="num">−{{ d.totales.descuento|pesos }}</td></tr>
+      <tr><th>Neto</th><td class="num">{{ d.totales.neto|pesos }}</td></tr>
+      <tr><th>IVA 19 %</th><td class="num">{{ d.totales.iva|pesos }}</td></tr>
+      <tr class="total-fuerte"><th>Total</th><td class="num">{{ d.totales.total|pesos }}</td></tr>
+      <tr><th>Abono acumulado</th><td class="num">−{{ d.totales.abono|pesos }}</td></tr>
+      <tr class="total-fuerte"><th>Saldo pendiente</th><td class="num">{{ d.totales.saldo|pesos }}</td></tr>
+    </table>
+    <p class="nota-final">Valores expresados en pesos chilenos. Precios ingresados netos, con IVA agregado al final.<br>Documento interno del taller. No reemplaza la factura o boleta tributaria.</p>
+  </section>
+</body></html>

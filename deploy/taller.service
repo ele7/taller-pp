@@ -1,0 +1,17 @@
+[Unit]
+Description=Taller Django
+After=network.target
+
+[Service]
+User=taller
+Group=www-data
+WorkingDirectory=/srv/taller
+EnvironmentFile=/srv/taller/.env
+RuntimeDirectory=taller
+RuntimeDirectoryMode=0750
+UMask=0007
+ExecStart=/srv/taller/.venv/bin/gunicorn --workers 2 --bind unix:/run/taller/gunicorn.sock --umask 007 config.wsgi:application
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

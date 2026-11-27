@@ -1,0 +1,12 @@
+<section class="tarjeta ot-actividad">
+  <div class="titulo-fila"><h2>Actividad reciente</h2>
+    <button type="button" class="btn chico no-print" onclick="window.print()"><svg aria-hidden="true"><use href="#icono-imprimir"/></svg>Imprimir</button>
+  </div>
+  <ol>
+  {% for evento in eventos %}
+    <li><strong>{{ evento.etiqueta }}</strong>
+      <span>{{ evento.fecha|date:"d-m-Y H:i" }}{% if evento.usuario %} · {{ evento.usuario.get_full_name|default:evento.usuario.username }}{% endif %}</span></li>
+  {% endfor %}
+    <li><strong>OT creada</strong><span>{{ ot.creado|date:"d-m-Y H:i" }}</span></li>
+  </ol>
+</section>

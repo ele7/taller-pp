@@ -1,0 +1,3 @@
+{% extends "taller/ot/ot_administracion.html" %}
+{% block indicadores_ordenes %}{% include "taller/ot/_indicadores.html" with clase_indicadores="panel-indicadores" %}{% endblock %}
+{% block clase_tabla %}tabla-ordenes tabla-finanzas {{ vista }}{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "taller/base_catalogos.html" %}
+{% block titulo %}Catálogos{% endblock %}
+
+{% block ancho %}max-w-4xl{% endblock %}
+
+{% block contenido %}
+<header class="mb-5">
+  <h1 class="text-2xl font-semibold">Catálogos</h1>
+  <p class="mt-1 text-sm text-neutral">Administra los datos que usas en las órdenes de trabajo.</p>
+</header>
+
+<ul class="grid gap-3 sm:grid-cols-2">
+  {% comment %}
+    Cada tarjeta es un solo enlace: el <a> envuelve el contenido para que el
+    area tactil sea toda la tarjeta y el lector de pantalla anuncie un unico
+    destino en vez de tres nodos sueltos.
+  {% endcomment %}
+  <li>
+    <a class="card card-border h-full transition hover:border-primary hover:shadow-sm focus-visible:border-primary" href="{% url 'taller:servicios' %}?tipo=repuesto">
+      <div class="card-body flex-row items-center gap-4">
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-box bg-primary/10 text-primary">
+          <span class="icon-[tabler--settings] size-6" aria-hidden="true"></span>
+        </span>
+        <span class="min-w-0 flex-1">
+          <strong class="block">Repuestos</strong>
+          <small class="text-sm text-neutral">{{ n_repuestos }} activo{{ n_repuestos|pluralize }} · Busca por nombre o SKU</small>
+        </span>
+        <span class="icon-[tabler--arrow-left] size-5 shrink-0 rotate-180 text-neutral" aria-hidden="true"></span>
+      </div>
+    </a>
+  </li>
+  <li>
+    <a class="card card-border h-full transition hover:border-primary hover:shadow-sm focus-visible:border-primary" href="{% url 'taller:servicios' %}?tipo=mano_obra">
+      <div class="card-body flex-row items-center gap-4">
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-box bg-primary/10 text-primary">
+          <span class="icon-[tabler--tool] size-6" aria-hidden="true"></span>
+        </span>
+        <span class="min-w-0 flex-1">
+          <strong class="block">Mano de obra</strong>
+          <small class="text-sm text-neutral">{{ n_servicios }} servicio{{ n_servicios|pluralize }} activo{{ n_servicios|pluralize }}</small>
+        </span>
+        <span class="icon-[tabler--arrow-left] size-5 shrink-0 rotate-180 text-neutral" aria-hidden="true"></span>
+      </div>
+    </a>
+  </li>
+  <li>
+    <a class="card card-border h-full transition hover:border-primary hover:shadow-sm focus-visible:border-primary" href="{% url 'taller:packs' %}">
+      <div class="card-body flex-row items-center gap-4">
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-box bg-primary/10 text-primary">
+          <span class="icon-[tabler--package] size-6" aria-hidden="true"></span>
+        </span>
+        <span class="min-w-0 flex-1">
+          <strong class="block">Packs de mantención</strong>
+          <small class="text-sm text-neutral">{{ n_packs }} activo{{ n_packs|pluralize }}</small>
+        </span>
+        <span class="icon-[tabler--arrow-left] size-5 shrink-0 rotate-180 text-neutral" aria-hidden="true"></span>
+      </div>
+    </a>
+  </li>
+  <li>
+    <a class="card card-border h-full transition hover:border-primary hover:shadow-sm focus-visible:border-primary" href="{% url 'taller:marcas' %}">
+      <div class="card-body flex-row items-center gap-4">
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-box bg-primary/10 text-primary">
+          <span class="icon-[tabler--tag] size-6" aria-hidden="true"></span>
+        </span>
+        <span class="min-w-0 flex-1">
+          <strong class="block">Marcas</strong>
+          <small class="text-sm text-neutral">{{ n_marcas }} registrada{{ n_marcas|pluralize }}</small>
+        </span>
+        <span class="icon-[tabler--arrow-left] size-5 shrink-0 rotate-180 text-neutral" aria-hidden="true"></span>
+      </div>
+    </a>
+  </li>
+  <li>
+    <a class="card card-border h-full transition hover:border-primary hover:shadow-sm focus-visible:border-primary" href="{% url 'taller:fallas_catalogo' %}">
+      <div class="card-body flex-row items-center gap-4">
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-box bg-primary/10 text-primary">
+          <span class="icon-[tabler--list-details] size-6" aria-hidden="true"></span>
+        </span>
+        <span class="min-w-0 flex-1">
+          <strong class="block">Fallas frecuentes</strong>
+          <small class="text-sm text-neutral">Opciones sugeridas al recibir equipos</small>
+        </span>
+        <span class="icon-[tabler--arrow-left] size-5 shrink-0 rotate-180 text-neutral" aria-hidden="true"></span>
+      </div>
+    </a>
+  </li>
+  {% if request.user.is_superuser %}
+  <li>
+    <a class="card card-border h-full transition hover:border-primary hover:shadow-sm focus-visible:border-primary" href="{% url 'admin:index' %}">
+      <div class="card-body flex-row items-center gap-4">
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-box bg-base-200 text-neutral">
+          <span class="icon-[tabler--settings] size-6" aria-hidden="true"></span>
+        </span>
+        <span class="min-w-0 flex-1">
+          <strong class="block">Administración</strong>
+          <small class="text-sm text-neutral">Usuarios y folios</small>
+        </span>
+        <span class="icon-[tabler--arrow-left] size-5 shrink-0 rotate-180 text-neutral" aria-hidden="true"></span>
+      </div>
+    </a>
+  </li>
+  {% endif %}
+</ul>
+{% endblock %}

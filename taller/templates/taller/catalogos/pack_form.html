@@ -1,0 +1,45 @@
+{% extends "taller/base.html" %}
+{% block titulo %}{% if pack %}Editar pack{% else %}Nuevo pack{% endif %}{% endblock %}
+
+{% block contenido %}
+<a class="volver" href="{% url 'taller:packs' %}">
+  <svg aria-hidden="true"><use href="#icono-atras"/></svg>Packs
+</a>
+
+<div class="cabecera">
+  <div>
+    <h1>{% if pack %}Editar pack{% else %}Nuevo pack de mantención{% endif %}</h1>
+    <p class="suave" style="margin:.2rem 0 0">
+      El alcance decide a qué máquinas se le ofrece el pack al valorizar.
+    </p>
+  </div>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+
+  <div class="tarjeta">
+    {{ form.non_field_errors }}
+    {% include "taller/parciales/_campo.html" with campo=form.codigo %}
+    {% include "taller/parciales/_campo.html" with campo=form.nombre %}
+    <div class="par">
+      {% include "taller/parciales/_campo.html" with campo=form.tipo_maquina %}
+      {% include "taller/parciales/_campo.html" with campo=form.marca %}
+    </div>
+    {% include "taller/parciales/_campo.html" with campo=form.descripcion %}
+    {% include "taller/parciales/_campo.html" with campo=form.activo %}
+  </div>
+
+  <h2>Líneas del pack</h2>
+  <p class="suave" style="margin-top:0">Si eliges un servicio del catálogo y dejas el valor vacío,
+    se usa su precio sugerido al momento de aplicar el pack.</p>
+  {% include "taller/parciales/_lineas_editor.html" with formset=formset servicios=servicios %}
+
+  <div class="botonera">
+    <button type="submit" class="primario">
+      <svg aria-hidden="true"><use href="#icono-guardar"/></svg>Guardar pack
+    </button>
+    <a class="btn" href="{% url 'taller:packs' %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

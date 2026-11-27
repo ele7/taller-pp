@@ -1,0 +1,113 @@
+{% load static taller_extras %}<!doctype html>
+{% comment %} Base aislada de la seccion Catalogos: carga solo el bundle de Tailwind +
+   FlyonUI, sin estilo.css/interfaz.css/panel.css, para que las clases .btn y
+   .menu de FlyonUI no choquen con las propias del resto de la aplicacion. {% endcomment %}
+<html lang="es-CL" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="manifest" href="{% url 'taller:manifest' %}">
+<link rel="apple-touch-icon" href="{% static 'taller/img/app-192.png' %}">
+<title>{% block titulo %}Catálogos{% endblock %} · Taller</title>
+<link rel="stylesheet" href="{% static 'taller/catalogos-ui.css' %}">
+<link rel="stylesheet" href="{% static 'taller/tema.css' %}?v=menu-2">
+<link rel="stylesheet" href="{% static 'taller/catalogos-tema.css' %}">
+</head>
+<body class="pagina-catalogos min-h-dvh bg-base-200 text-base-content">
+<a class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:btn focus:btn-primary" href="#contenido">Ir al contenido</a>
+
+{# --- Navegacion lateral (escritorio) ------------------------------------- #}
+<aside class="hidden lg:fixed lg:inset-y-0 lg:start-0 lg:z-30 lg:flex lg:w-64 lg:flex-col lg:border-e lg:border-base-300 lg:bg-base-100">
+  <a class="flex items-center gap-3 px-5 py-4" href="{% url 'taller:lista' %}" aria-label="Taller, inicio">
+    <span class="flex size-10 shrink-0 items-center justify-center rounded-box bg-primary/10 text-primary">
+      <span class="icon-[tabler--tractor] size-6" aria-hidden="true"></span>
+    </span>
+    <span class="leading-tight">
+      <strong class="block text-sm">Taller<br>Agroforestal</strong>
+      <small class="text-xs text-neutral">Servicio y mantención</small>
+    </span>
+  </a>
+
+  <nav class="flex-1 overflow-y-auto px-3" aria-label="Navegación principal">
+    <p class="px-2 pb-1 pt-3 text-xs font-semibold tracking-wide text-neutral">MI TALLER</p>
+    <ul class="menu w-full gap-1 p-0">
+      <li><a class="aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:lista' %}" {% tab_activa "lista" "ordenes" "ot" "ot_estado" "valorizar" "costos_ot" "costos_item" "documento_previa" "documento" "documento_pdf" %}>
+        <span class="icon-[tabler--clipboard-list] size-5" aria-hidden="true"></span>Órdenes</a></li>
+      <li><a class="aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:recepcion' %}" {% tab_activa "recepcion" "recepcion_completa" %}>
+        <span class="icon-[tabler--plus] size-5" aria-hidden="true"></span>Nueva OT</a></li>
+      <li><a class="aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:clientes' %}" {% tab_activa "clientes" "cliente" "cliente_nuevo" "cliente_editar" "cliente_eliminar" "maquina" "maquina_nueva" "maquina_editar" "maquina_eliminar" %}>
+        <span class="icon-[tabler--users] size-5" aria-hidden="true"></span>Clientes</a></li>
+      <li><a class="aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:maestros' %}" {% tab_activa "maestros" "marcas" "marca_editar" "marca_eliminar" "servicios" "servicio_nuevo" "servicio_editar" "packs" "pack_nuevo" "pack_editar" "pack_eliminar" "fallas_catalogo" "falla_nueva" "falla_editar" %}>
+        <span class="icon-[tabler--book-2] size-5" aria-hidden="true"></span>Catálogos</a></li>
+      {% if request.user|puede_ver_costos %}
+      <li><a class="aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:rentabilidad_dashboard' %}" {% tab_activa "rentabilidad_dashboard" %}>
+        <span class="icon-[tabler--chart-line] size-5" aria-hidden="true"></span>Rentabilidad</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <p class="px-5 py-4 text-xs leading-relaxed text-neutral">Cuidamos tus equipos.<br>Ordenamos tu taller.</p>
+</aside>
+
+<div class="lg:ps-64">
+  {# --- Barra superior --------------------------------------------------- #}
+  <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-base-300 bg-base-100/95 px-4 py-2 backdrop-blur">
+    <a class="flex items-center gap-2 lg:hidden" href="{% url 'taller:lista' %}" aria-label="Taller, inicio">
+      <span class="flex size-9 items-center justify-center rounded-box bg-primary/10 text-primary">
+        <span class="icon-[tabler--tractor] size-5" aria-hidden="true"></span>
+      </span>
+    </a>
+
+    <form class="relative flex-1" method="get" action="{% url 'taller:lista' %}" role="search" aria-label="Búsqueda global de órdenes">
+      <label class="sr-only" for="buscador-global">Buscar orden, cliente, máquina o serie</label>
+      <span class="icon-[tabler--search] pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-neutral" aria-hidden="true"></span>
+      <input class="input w-full ps-10" id="buscador-global" type="search" name="q" value="{{ q|default:'' }}" placeholder="Buscar orden, cliente, máquina o serie…">
+    </form>
+
+    {% firstof request.user.get_full_name request.user.username "Mi taller" as usuario_nombre %}
+    <div class="dropdown relative inline-flex">
+      <button class="btn btn-text dropdown-toggle gap-2 px-2" id="menu-cuenta-boton" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Cuenta de {{ usuario_nombre }}">
+        <span class="avatar-catalogos flex size-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-content" aria-hidden="true">{{ usuario_nombre|first|upper }}</span>
+        <span class="hidden max-w-32 truncate sm:inline">{{ usuario_nombre }}</span>
+      </button>
+      <ul class="dropdown-menu dropdown-open:opacity-100 hidden min-w-56" role="menu" aria-orientation="vertical" aria-labelledby="menu-cuenta-boton">
+        <li class="dropdown-header truncate">{{ usuario_nombre }}</li>
+        <li><a class="dropdown-item" href="{% url 'taller:lista' %}">
+          <span class="icon-[tabler--clipboard-list] size-5" aria-hidden="true"></span>Ir a mis órdenes</a></li>
+        <li class="dropdown-footer gap-2">
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+            <button class="btn btn-sm btn-text btn-error w-full justify-start gap-2" type="submit">
+              <span class="icon-[tabler--logout] size-5" aria-hidden="true"></span>Cerrar sesión</button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full {% block ancho %}max-w-[88rem]{% endblock %} px-4 pb-24 pt-5 lg:px-6 lg:pb-10" id="contenido" tabindex="-1">
+    {% for m in messages %}
+      <div class="alert mb-4 {% if m.tags == 'success' %}alert-success{% elif m.tags == 'error' %}alert-error{% else %}alert-warning{% endif %}" role="status">
+        <span class="icon-[tabler--{% if m.tags == 'success' %}check{% elif m.tags == 'error' %}alert-triangle{% else %}info-circle{% endif %}] size-5 shrink-0" aria-hidden="true"></span>
+        <span>{{ m }}</span>
+      </div>
+    {% endfor %}
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
+
+{# --- Navegacion inferior (celular) -------------------------------------- #}
+<nav class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-base-300 bg-base-100 pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Navegación principal">
+  <a class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-neutral aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:lista' %}" {% tab_activa "lista" "ordenes" "ot" "ot_estado" "valorizar" "costos_ot" "costos_item" "documento_previa" "documento" "documento_pdf" %}>
+    <span class="icon-[tabler--clipboard-list] size-6" aria-hidden="true"></span>Órdenes</a>
+  <a class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-neutral aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:recepcion' %}" {% tab_activa "recepcion" "recepcion_completa" %}>
+    <span class="icon-[tabler--plus] size-6" aria-hidden="true"></span>Nueva OT</a>
+  <a class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-neutral aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:clientes' %}" {% tab_activa "clientes" "cliente" "cliente_nuevo" "cliente_editar" "cliente_eliminar" "maquina" "maquina_nueva" "maquina_editar" "maquina_eliminar" %}>
+    <span class="icon-[tabler--users] size-6" aria-hidden="true"></span>Clientes</a>
+  <a class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-neutral aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:maestros' %}" {% tab_activa "maestros" "marcas" "marca_editar" "marca_eliminar" "servicios" "servicio_nuevo" "servicio_editar" "packs" "pack_nuevo" "pack_editar" "pack_eliminar" "fallas_catalogo" "falla_nueva" "falla_editar" %}>
+    <span class="icon-[tabler--book-2] size-6" aria-hidden="true"></span>Catálogos</a>
+</nav>
+
+<script src="{% static 'taller/vendor/flyonui.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{% extends "taller/base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+<a class="volver" href="{{ volver }}"><svg aria-hidden="true"><use href="#icono-atras"/></svg>Volver</a>
+
+<div class="cabecera">
+  <div>
+    <h1>{{ titulo }}</h1>
+    {% if subtitulo %}<p class="suave" style="margin:.2rem 0 0">{{ subtitulo }}</p>{% endif %}
+  </div>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="tarjeta">
+    {{ form.non_field_errors }}
+    {% for campo in form %}{% include "taller/parciales/_campo.html" with campo=campo %}{% endfor %}
+  </div>
+  <div class="botonera">
+    <button type="submit" class="primario">
+      <svg aria-hidden="true"><use href="#icono-guardar"/></svg>{{ boton }}
+    </button>
+    <a class="btn" href="{{ volver }}">Cancelar</a>
+  </div>
+</form>
+
+{% if extra.eliminar %}
+  <p style="margin-top:1.5rem">
+    <a class="btn peligro chico" href="{{ extra.eliminar }}">
+      <svg aria-hidden="true"><use href="#icono-basura"/></svg>Eliminar
+    </a>
+  </p>
+{% endif %}
+{% endblock %}

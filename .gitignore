@@ -1,0 +1,30 @@
+.venv/
+__pycache__/
+*.pyc
+db.sqlite3
+db.sqlite3-wal
+db.sqlite3-shm
+db.antes_*.sqlite3
+db.demo-rentabilidad*.sqlite3*
+staticfiles/
+.env
+media/
+
+# Node / Tailwind
+node_modules/
+# CSS compilado: se regenera con `npm run css`
+static/taller/catalogos-ui.css
+static/taller/vendor/
+
+# Archivos locales y documentos de ejemplo
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+.env.*
+!.env.example
+/.claude/
+/.agents/
+/.codex/
+/.aws/
+/Microsoft/
+/ejemplos-pdf/

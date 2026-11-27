@@ -1,0 +1,16 @@
+{% load taller_extras %}
+<div class="ot-acciones-fila">
+  <a class="btn" href="{{ ot.get_absolute_url }}" aria-label="Ver orden OT {{ ot.numero }}">
+    <svg aria-hidden="true"><use href="#icono-ojo"/></svg> <span>Ver orden</span>
+  </a>
+  {% if ot.estado == 'lista' and ot.cliente.telefono_whatsapp %}
+    <a class="btn" href="https://wa.me/{{ ot.cliente.telefono_whatsapp }}?text={{ ot.mensaje_retiro|urlencode }}" aria-label="Avisar retiro por WhatsApp para OT {{ ot.numero }}">WhatsApp</a>
+  {% endif %}
+  <details class="ot-acciones-secundarias" name="acciones-orden">
+    <summary class="btn" aria-label="Más acciones de OT {{ ot.numero }}"><span aria-hidden="true">···</span></summary>
+    <ul>
+      <li><a href="{% url 'taller:documento_previa' ot.numero %}">Preparar documento</a></li>
+      {% if request.user|puede_ver_costos %}<li><a href="{% url 'taller:costos_ot' ot.numero %}">Registrar costos</a></li>{% endif %}
+    </ul>
+  </details>
+</div>

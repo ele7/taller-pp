@@ -1,0 +1,67 @@
+{% extends "taller/base_catalogos.html" %}
+{% block titulo %}Marcas{% endblock %}
+
+{% block ancho %}max-w-3xl{% endblock %}
+
+{% block contenido %}
+<a class="btn btn-text btn-sm mb-3 gap-1 px-2" href="{% url 'taller:maestros' %}">
+  <span class="icon-[tabler--arrow-left] size-4" aria-hidden="true"></span>Catálogos
+</a>
+
+<h1 class="mb-4 text-2xl font-semibold">Marcas</h1>
+
+<form class="form-catalogo card card-border mb-4" method="post">
+  {% csrf_token %}
+  <div class="card-body gap-3">
+    {% if form.non_field_errors %}
+      <div class="alert alert-error" role="alert">
+        <span class="icon-[tabler--alert-triangle] size-5 shrink-0" aria-hidden="true"></span>
+        <div>{{ form.non_field_errors }}</div>
+      </div>
+    {% endif %}
+    <div class="flex flex-wrap items-end gap-2">
+      <div class="min-w-48 flex-1">
+        {% include "taller/catalogos/_campo.html" with campo=form.nombre %}
+      </div>
+      <button class="btn btn-primary gap-2" type="submit">
+        <span class="icon-[tabler--plus] size-5" aria-hidden="true"></span>Agregar marca
+      </button>
+    </div>
+    <p class="helper-text">Se guarda en mayúsculas para que no haya duplicados.</p>
+  </div>
+</form>
+
+<section class="card card-border">
+  <div class="card-body">
+    <div class="tabla-catalogo-caja" tabindex="0" role="region" aria-labelledby="titulo-tabla-marcas">
+      <table class="table table-sm tabla-catalogo">
+        <caption class="pb-2 text-start text-sm text-neutral" id="titulo-tabla-marcas">
+          {{ marcas|length }} marca{{ marcas|length|pluralize }} en el catálogo
+        </caption>
+        <thead>
+          <tr>
+            <th class="celda-ancha" scope="col">Marca</th>
+            <th class="text-end" scope="col">Máquinas</th>
+            <th scope="col"><span class="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for marca in marcas %}
+          <tr>
+            <td class="celda-ancha font-medium" data-etiqueta="Marca">{{ marca.nombre }}</td>
+            <td class="text-end tabular-nums" data-etiqueta="Máquinas">{{ marca.n }}</td>
+            <td class="celda-accion text-end">
+              <a class="btn btn-sm btn-text gap-1" href="{% url 'taller:marca_editar' marca.pk %}">
+                <span class="icon-[tabler--pencil] size-4" aria-hidden="true"></span>Editar<span class="sr-only"> {{ marca.nombre }}</span>
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td class="py-8 text-center text-neutral" colspan="3">Catálogo vacío.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,74 @@
+.pagina-ot-detalle { background: #f4f7fc; }
+.ot-ficha { --ot-borde: #dce5f2; --ot-tinta: #182641; --ot-fondo: #f4f7fc; container-type: inline-size; color: var(--ot-tinta); max-width: 92rem; margin-inline: auto; }
+.ot-migas ol { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; list-style: none; padding: 0; margin: 0 0 .55rem; font-size: .86rem; }
+.ot-migas li + li::before { content: "›"; content: "›" / ""; margin-inline-end: .5rem; color: var(--suave); }
+.ot-migas a { color: inherit; }
+.ot-migas a[aria-current="page"] { font-weight: 700; }
+.ot-migas a:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+.ot-cabecera-fija { position: sticky; top: 0; z-index: 12; background: var(--ot-fondo); padding-block: .35rem .6rem; }
+.ot-cabecera { margin: 0 0 .6rem; align-items: center; }
+.ot-identidad { display: flex; gap: .65rem; align-items: center; min-width: 0; }
+.ot-identidad h1 { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ot-identidad p { margin: .2rem 0 0; }
+.ot-icono, .ot-equipo-icono { display: grid; place-items: center; flex: none; color: var(--acento); background: var(--acento-suave); border-radius: .65rem; }
+.ot-icono { width: 2.85rem; height: 2.85rem; }
+.ot-icono svg { width: 1.55rem; height: 1.55rem; }
+.ot-cabecera .acciones-estado > details { position: relative; }
+.ot-menu-flotante { position: absolute; inset: 100% 0 auto auto; width: min(22rem, 75vw); max-height: 65dvh; overflow: auto; z-index: 3; padding: .6rem; background: white; border: 1px solid var(--ot-borde); border-radius: .7rem; box-shadow: 0 8px 30px #18264125; }
+.ot-menu-flotante > .btn, .ot-menu-flotante > details { margin-top: .4rem; }
+.ot-secciones { display: flex; gap: .15rem; overflow-x: auto; background: white; border: 1px solid var(--ot-borde); border-radius: .65rem; }
+.ot-secciones a { display: inline-flex; justify-content: center; align-items: center; flex: 1 0 auto; min-height: 44px; padding: .35rem .75rem; white-space: nowrap; color: inherit; text-decoration: none; border-bottom: 3px solid transparent; }
+.ot-secciones a[aria-current="location"] { border-bottom-color: var(--acento); color: var(--acento); font-weight: 700; }
+.ot-secciones a:focus-visible { outline-offset: -3px; }
+.ot-datos-clave { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .55rem; margin: 0 0 .75rem; }
+.ot-datos-clave div { padding: .6rem .7rem; background: white; border: 1px solid var(--ot-borde); border-radius: .65rem; }
+.ot-datos-clave dt { font-size: .8rem; color: var(--suave); }
+.ot-datos-clave dd { margin: .2rem 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.ot-principal, .ot-dos, .ot-columna { display: grid; gap: .65rem; align-content: start; }
+.ot-principal, .ot-dos { margin-bottom: .65rem; }
+.ot-ficha .tarjeta { margin-bottom: 0; min-width: 0; border-color: var(--ot-borde); box-shadow: 0 2px 6px #18264108; }
+.ot-ficha .tarjeta + .tarjeta { margin-top: 0; }
+.ot-ficha h2 { display: flex; gap: .42rem; align-items: center; font-size: 1.04rem; }
+.ot-ficha h2 svg { width: 1.1rem; height: 1.1rem; color: var(--acento); }
+.ot-ficha .titulo-fila { flex-wrap: wrap; gap: .45rem; }
+.ot-ficha .titulo-fila h2 { margin: 0; }
+.ot-cliente-datos { padding: .6rem 0; overflow-wrap: anywhere; }
+.ot-cliente-datos p, .ot-equipo-resumen p { margin: .17rem 0; }
+.ot-acciones-cliente summary { display: inline-flex; cursor: pointer; list-style: none; }
+.ot-contactos { display: flex; flex-wrap: wrap; gap: .4rem; padding-top: .55rem; }
+.ot-contactos .btn { min-height: 44px; }
+.ot-equipo { padding-top: .65rem; }
+.ot-equipo + .ot-equipo { margin-top: .65rem; border-top: 1px solid var(--ot-borde); }
+.ot-equipo-resumen { display: flex; align-items: flex-start; gap: .75rem; }
+.ot-equipo-resumen img, .ot-equipo-icono { width: 5.5rem; height: 4.5rem; object-fit: cover; border-radius: .55rem; }
+.ot-equipo-icono svg { width: 3.2rem; height: 2.5rem; }
+.ot-hitos, .ot-actividad ol, .ot-notas-lista { list-style: none; padding: 0; margin: .65rem 0 0; }
+.ot-hitos li, .ot-actividad li { position: relative; padding: .55rem .45rem .55rem 1.65rem; }
+.ot-hitos li:not(:last-child)::after, .ot-actividad li:not(:last-child)::after { position: absolute; content: ""; border-left: 1px solid #afc0d6; left: .63rem; top: 1.25rem; height: calc(100% - .3rem); }
+.ot-hitos li::before, .ot-actividad li::before { position: absolute; content: ""; left: .35rem; top: .8rem; width: .6rem; height: .6rem; border: 1px solid #97a9c3; border-radius: 50%; background: white; z-index: 1; }
+.ot-hitos li.actual { background: var(--acento-suave); border-radius: .55rem; }
+.ot-hitos li.actual::before, .ot-actividad li:first-child::before { border-color: var(--acento); background: var(--acento); }
+.ot-hitos span, .ot-actividad span, .ot-meta, .ot-notas-lista small { display: block; color: var(--suave); font-size: .84rem; }
+.ot-notas-lista li { border-top: 1px solid var(--ot-borde); padding: .5rem 0; overflow-wrap: anywhere; }
+.ot-notas-lista p { margin: 0 0 .2rem; }
+.ot-nota-accion { text-align: right; }
+.ot-ficha textarea { width: 100%; }
+.ot-trabajo-cabecera { margin-block: .65rem .45rem; }
+.ot-trabajo-cabecera h3 { margin: 0; }
+.ot-ficha [data-ot-panel], .ot-ficha #notas, .ot-ficha [id^="equipo-"] { scroll-margin-top: 11rem; }
+.ot-diagnostico-form { display: grid; gap: .35rem; margin-block: .6rem; }
+.ot-diagnostico-form button { justify-self: start; }
+#ot-borrador:empty, [data-aviso-borrador]:empty { display: none; }
+@container (min-width: 48rem) {
+  .ot-principal { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+  .ot-dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 72rem) {
+  .pagina-ot-detalle .marca-app, .pagina-ot-detalle .nav { background: #142542; border-color: #2b4164; }
+  .pagina-ot-detalle .nav a[aria-current="page"] { background: #076946; color: white; }
+}
+@media print {
+  .ot-cabecera-fija { position: static; }
+  .ot-ficha [data-ot-panel][hidden] { display: block !important; }
+  .ot-ficha .tarjeta { break-inside: avoid; }
+}

@@ -1,0 +1,95 @@
+{% extends "taller/base.html" %}
+{% load static %}
+{% block titulo %}Recibir máquina{% endblock %}
+
+{% block contenido %}
+<div class="cabecera">
+  <div>
+    <p class="sobre-titulo">Recepción de equipos</p>
+    <h1>Nueva orden de trabajo</h1>
+    <p class="suave">Agrega el cliente, las máquinas y sus repuestos o servicios. El número de OT se asigna al guardar.</p>
+  </div>
+</div>
+
+<form method="post" novalidate id="nueva-ot">
+  {% csrf_token %}
+
+  <div class="tarjeta">
+    <h2>Cliente</h2>
+    {{ cliente_form.non_field_errors }}
+    <div id="selector-cliente">{% include "taller/parciales/_campo.html" with campo=cliente_form.cliente %}</div>
+    <div id="busqueda-cliente" hidden>
+      <label for="buscar-cliente">Buscar cliente</label>
+      <input id="buscar-cliente" type="search" placeholder="Nombre, RUT o teléfono" autocomplete="off" aria-controls="resultados-clientes">
+      <ul id="resultados-clientes" aria-label="Clientes encontrados"></ul>
+      <button class="btn" type="button" id="alta-cliente">+ Crear cliente nuevo</button>
+      <p id="cliente-seleccionado" role="status"></p>
+    </div>
+    <div id="cliente-nuevo">
+      {% include "taller/parciales/_campo.html" with campo=cliente_form.nombre %}
+      <div class="par">
+        {% include "taller/parciales/_campo.html" with campo=cliente_form.telefono %}
+        {% include "taller/parciales/_campo.html" with campo=cliente_form.rut %}
+      </div>
+      {% include "taller/parciales/_campo.html" with campo=cliente_form.comuna %}
+    </div>
+  </div>
+
+  {{ formset.management_form }}
+  {{ formset.non_form_errors }}
+  <div id="maquinas">
+    {% for form in formset %}{% include "taller/parciales/_maquina.html" with form=form %}{% endfor %}
+  </div>
+  <button type="button" class="btn ancho" id="agregar">
+    <svg aria-hidden="true"><use href="#icono-mas"/></svg>Otra máquina
+  </button>
+
+  <div class="tarjeta" style="margin-top:.75rem">
+    <h2>Orden</h2>
+    {{ ot_form.non_field_errors }}
+    <details class="plegable" {% if ot_form.tipo.errors or ot_form.fecha_recepcion.errors %}open{% endif %}>
+      <summary>Tipo y fecha de recepción</summary>
+      <div class="par">
+      {% include "taller/parciales/_campo.html" with campo=ot_form.tipo %}
+      {% include "taller/parciales/_campo.html" with campo=ot_form.fecha_recepcion %}
+      </div>
+    </details>
+    {% include "taller/parciales/_campo.html" with campo=ot_form.observaciones %}
+
+    <details class="plegable" {% if ot_form.abono.errors or ot_form.descuento.errors or ot_form.monto_autorizado.errors %}open{% endif %}>
+      <summary>Monto autorizado, descuento y abono (opcional)</summary>
+      {% include "taller/parciales/_campo.html" with campo=ot_form.monto_autorizado %}
+      {% include "taller/parciales/_campo.html" with campo=ot_form.abono %}
+      {% include "taller/parciales/_campo.html" with campo=ot_form.descuento %}
+    </details>
+  </div>
+
+  <details class="tarjeta plegable">
+    <summary>Totales de la OT</summary>
+    <table class="totales">
+      <tr><th>Repuestos</th><td><output data-resumen="repuestos">$0</output></td></tr>
+      <tr><th>Servicios / mano de obra</th><td><output data-resumen="mano_obra">$0</output></td></tr>
+      <tr><th>Subtotal</th><td><output data-resumen="subtotal">$0</output></td></tr>
+      <tr><th>Descuento neto</th><td><output data-resumen="descuento">$0</output></td></tr>
+      <tr><th>Neto</th><td><output data-resumen="neto">$0</output></td></tr>
+      <tr><th>IVA 19 %</th><td><output data-resumen="iva">$0</output></td></tr>
+      <tr class="destacado"><th>Total</th><td><output data-resumen="total">$0</output></td></tr>
+      <tr><th>Abono</th><td><output data-resumen="abono">$0</output></td></tr>
+      <tr class="destacado"><th>Saldo pendiente</th><td><output data-resumen="saldo">$0</output></td></tr>
+    </table>
+    <p class="ayuda" id="aviso-totales" role="status">Valores netos; el IVA se suma al final.</p>
+  </details>
+  <div class="recepcion-guardar"><button type="submit" class="primario ancho">
+    <svg aria-hidden="true"><use href="#icono-guardar"/></svg>Guardar y crear OT
+  </button></div>
+</form>
+
+<template id="plantilla-maquina">
+  {% include "taller/parciales/_maquina.html" with form=formset.empty_form %}
+</template>
+
+{{ catalogo_packs|json_script:"catalogo-packs" }}
+{{ catalogo_clientes|json_script:"catalogo-clientes" }}
+{{ catalogo_maquinas|json_script:"catalogo-maquinas" }}
+<script src="{% static 'taller/recepcion.js' %}" defer></script>
+{% endblock %}

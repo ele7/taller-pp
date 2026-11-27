@@ -1,0 +1,6 @@
+body { margin: 1rem; color: #182421; font: 1rem system-ui, sans-serif; }
+.acciones { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+.etiqueta { display: flex; align-items: center; gap: .5rem; box-sizing: border-box; width: min(100%, 78mm); padding: 2mm; margin-bottom: .5rem; border: 1px solid currentColor; break-inside: avoid; }
+.etiqueta img { flex: none; width: 25mm; height: 25mm; }
+.etiqueta p { margin: .15rem 0 0; overflow-wrap: anywhere; font-size: .85rem; }
+@media print { .acciones { display: none; } body { margin: 0; } }

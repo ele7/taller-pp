@@ -1,0 +1,9 @@
+{% extends "taller/base.html" %}
+{% block titulo %}Costos · OT {{ ot.numero }}{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ ot.get_absolute_url }}">← OT {{ ot.numero }}</a>
+<div class="cabecera"><div><p class="sobre-titulo">Registro interno</p><h1>Costos de la OT {{ ot.numero }}</h1><p>Elige la máquina para registrar sus costos reales.</p></div></div>
+{% for item in items %}
+<div class="tarjeta"><h2>{{ item.maquina }}</h2>{% if item.maquina.n_serie %}<p>Serie: {{ item.maquina.n_serie }}</p>{% endif %}<a class="btn primario" href="{% url 'taller:costos_item' item.pk %}">Registrar costos</a></div>
+{% empty %}<div class="vacio"><p>Agrega una máquina a la OT antes de registrar costos.</p></div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "taller/base.html" %}
+{% block titulo %}{{ d.titulo }} · OT {{ d.numero }}{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ doc.ot.get_absolute_url }}">← Volver a la OT</a>
+<div class="cabecera"><div><p class="sobre-titulo">Versión conservada</p><h1>{{ d.titulo }}</h1><p>OT {{ d.numero }} · Versión {{ doc.version }} · {{ d.fecha }}</p></div></div>
+<div class="tarjeta"><div class="botonera">
+  <a class="btn primario" href="{% url 'taller:documento_pdf' doc.codigo %}?descargar=1">Descargar PDF</a>
+  <a class="btn" href="{% url 'taller:documento_pdf' doc.codigo %}" target="_blank" rel="noopener">Abrir PDF</a>
+  <a class="btn" href="{% url 'taller:documento_previa' doc.ot.numero %}?tipo={{ doc.tipo }}">Preparar nueva versión</a>
+</div></div>
+<iframe class="documento-vista" title="PDF emitido" src="{% url 'taller:documento_pdf' doc.codigo %}"></iframe>
+{% endblock %}

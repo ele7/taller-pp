@@ -1,0 +1,34 @@
+{# Un bloque de máquina del formset de recepción. #}
+<div class="tarjeta maquina">
+  <h2 class="numero-maquina" style="margin:0 0 .5rem">Máquina</h2>
+  {{ form.non_field_errors }}
+  {% include "taller/parciales/_campo.html" with campo=form.maquina %}
+  <p class="suave" data-garantia-historial hidden></p>
+  <div class="nueva">
+    <div class="par">
+      {% include "taller/parciales/_campo.html" with campo=form.tipo %}
+      {% include "taller/parciales/_campo.html" with campo=form.marca %}
+    </div>
+    {% include "taller/parciales/_campo.html" with campo=form.marca_nueva %}
+    <div class="par">
+      {% include "taller/parciales/_campo.html" with campo=form.modelo %}
+      {% include "taller/parciales/_campo.html" with campo=form.n_serie %}
+    </div>
+  </div>
+  {% include "taller/parciales/_campo.html" with campo=form.falla_reportada %}
+  {% include "taller/parciales/_campo.html" with campo=form.funcionando_al_recibir %}
+  <details class="plegable" {% if form.pack.errors or form.cantidad_pack.errors or form.lineas.total_error_count %}open{% endif %}>
+  <summary>Agregar repuestos, servicios o pack ahora</summary>
+  {% if catalogo_packs or form.pack.errors or form.cantidad_pack.errors %}
+  <section class="recepcion-pack">
+    <h2>Pack de mantención</h2>
+    <div class="par">{% include "taller/parciales/_campo.html" with campo=form.pack %}{% include "taller/parciales/_campo.html" with campo=form.cantidad_pack %}</div>
+    <div class="pack-previa suave" data-pack-previa></div>
+  </section>
+  {% else %}
+    <div hidden>{{ form.pack }}{{ form.cantidad_pack.as_hidden }}<div data-pack-previa></div></div>
+  {% endif %}
+  {% include "taller/parciales/_lineas_editor.html" with formset=form.lineas %}
+  <p class="resumen-maquina"><strong>Subtotal neto de esta máquina:</strong> <output data-subtotal-maquina>$0</output></p>
+  </details>
+</div>

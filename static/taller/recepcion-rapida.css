@@ -1,0 +1,43 @@
+.ingreso-cabecera { margin-bottom: 1rem; }
+.ingreso-tarjeta { margin-bottom: .85rem; }
+.ingreso-tarjeta h2 { display: flex; align-items: center; gap: .55rem; margin: 0 0 .85rem; }
+.ingreso-tarjeta h2 svg { color: var(--acento); width: 1.25rem; height: 1.25rem; }
+.ingreso-busqueda { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; align-items: end; }
+.ingreso-busqueda input { width: 100%; }
+.ingreso-busqueda button { min-height: 44px; }
+.ingreso-seleccion { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; padding: .75rem; border: 1px solid var(--linea); border-radius: .65rem; background: var(--acento-suave); }
+.ingreso-seleccion > div { flex: 1 1 12rem; overflow-wrap: anywhere; }
+.ingreso-seleccion p, #estado-foto, #historial-recepcion { margin: .35rem 0 0; }
+.ingreso-seleccion p:empty, #estado-foto:empty, #historial-recepcion:empty { display: none; }
+.ingreso-opciones { min-width: 0; padding: 0; margin: 0 0 .7rem; border: 0; }
+.ingreso-opciones legend { margin: 0 0 .35rem; padding: 0; font-weight: 650; }
+.ingreso-chips { display: flex; flex-wrap: wrap; gap: .35rem; accent-color: var(--acento); }
+.ingreso-chips label { display: inline-flex; align-items: center; gap: .38rem; min-height: 44px; padding: .3rem .65rem; border: 1px solid var(--linea); border-radius: .55rem; cursor: pointer; margin: 0; }
+.ingreso-chips label:has(input:checked) { border-color: var(--acento); background: var(--acento-suave); }
+.ingreso-chips input { flex: 0 0 1rem; width: 1rem; height: 1rem; margin: 0; }
+.ingreso-diagnostico { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .7rem; }
+.ingreso-foto { padding: .7rem; border: 1px dashed var(--linea-fuerte); border-radius: .65rem; }
+.ingreso-foto.arrastrando { border-color: var(--acento); background: var(--acento-suave); }
+.ingreso-foto p { margin: .35rem 0 0; }
+.ingreso-foto input { max-width: 100%; }
+.ingreso-camara { display: block; margin: .45rem 0 .15rem; }
+#dialogo-cliente { width: min(32rem, calc(100% - 2rem)); max-height: min(85dvh, 42rem); padding: 1.15rem; border: 1px solid var(--linea-fuerte); border-radius: .8rem; color: var(--tinta); box-shadow: 0 16px 64px #15291f35; }
+#dialogo-cliente:modal { overscroll-behavior: contain; }
+#dialogo-cliente::backdrop { background: #12292366; overflow: hidden; overscroll-behavior: contain; }
+#dialogo-cliente .botonera { margin-top: .65rem; }
+@media (min-width: 48rem) {
+  .ingreso .recepcion-guardar { position: sticky; bottom: 0; z-index: 2; padding: .55rem 0; background: var(--fondo); text-align: right; }
+  .ingreso .recepcion-guardar button { width: auto; min-height: 44px; }
+}
+@media (max-width: 34rem) {
+  .ingreso-busqueda { grid-template-columns: minmax(0, 1fr); }
+  .ingreso-busqueda button { justify-self: start; }
+  .ingreso-tarjeta { padding: .8rem; }
+}
+@supports not (accent-color: #087449) {
+  .ingreso-chips input { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .ingreso-chips span::before { content: ""; display: inline-grid; place-items: center; width: 1rem; height: 1rem; margin-right: .4rem; border: 1px solid var(--acento); border-radius: .2rem; vertical-align: -.16rem; }
+  .ingreso-chips input[type="radio"] + span::before { border-radius: 50%; }
+  .ingreso-chips input:checked + span::before { content: "✓"; color: white; background: var(--acento); }
+  .ingreso-chips input:focus-visible + span::before { outline: 2px solid var(--tinta); outline-offset: 2px; }
+}

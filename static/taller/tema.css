@@ -1,0 +1,143 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+:root {
+  --erp-fondo: #f3f5f7;
+  --erp-menu: #111e2a;
+  --erp-tinta: #162a3a;
+  --erp-secundario: #4c6071;
+  --erp-primario: #10465c;
+  --erp-borde: #dce4ea;
+  --erp-resalte: #edf4f7;
+  --taller-fuente: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --taller-tinta: #0b1f2e;
+  --taller-secundario: #3f5163;
+  --taller-primario: var(--tec-azul);
+  --taller-primario-suave: #eaf1ff;
+  --taller-papel: #fff;
+  --taller-fondo: #f3f6fb;
+  --taller-borde: #dce4eb;
+  --taller-radio: 1rem;
+  --taller-menu-alto-marca: 9rem;
+  --taller-menu-espacio-superior: 3rem;
+  --taller-radio-control: .625rem;
+  --taller-sombra: 0 1px 2px rgba(15, 42, 60, .04), 0 8px 24px -12px rgba(15, 42, 60, .12);
+
+  --fondo: var(--taller-fondo);
+  --tarjeta: var(--taller-papel);
+  --tinta: var(--taller-tinta);
+  --suave: var(--taller-secundario);
+  --linea: var(--taller-borde);
+  --linea-fuerte: #aebdca;
+  --acento: var(--taller-primario);
+  --acento-suave: var(--taller-primario-suave);
+  --radio: var(--taller-radio);
+}
+
+body {
+  font-family: var(--taller-fuente);
+  background: var(--tec-fondo);
+}
+
+.tarjeta, .indicador, .categoria-maquina, .pagina-catalogos .card,
+.rd :is(.rd-card, .rd-kpi, .rd-detalle) {
+  border-radius: var(--taller-radio);
+  box-shadow: var(--taller-sombra);
+}
+
+@media (hover: hover) {
+  :is(a.tarjeta, .indicador, .pagina-catalogos a.card, .rd-card, .rd-kpi):hover {
+    border-color: rgb(37 99 235 / .38);
+    box-shadow: var(--tec-brillo);
+  }
+}
+
+.btn, button, input:not([type="checkbox"], [type="radio"]), select, textarea {
+  border-radius: var(--taller-radio-control);
+}
+.btn.primario, button.primario, .panel-cabecera .btn.primario {
+  background: var(--tec-gradiente);
+  box-shadow: var(--tec-brillo);
+  border-color: transparent;
+}
+
+.marca-app .marca-icono, .avatar-cuenta,
+.pagina-catalogos aside > a .rounded-box, .avatar-catalogos {
+  background: var(--tec-gradiente);
+  color: #fff;
+  box-shadow: var(--tec-brillo);
+}
+.barra-superior { background: rgba(255, 255, 255, .95); }
+.nav a[aria-current="page"], .nav a[aria-current="page"]:nth-child(2),
+.pagina-catalogos :is(aside .menu, nav.fixed) a[aria-current="page"] {
+  color: #fff;
+  background: var(--tec-gradiente);
+  box-shadow: var(--tec-brillo);
+  font-weight: 700;
+}
+.panel-cabecera > div:first-child { border-left-color: var(--taller-primario); }
+.categoria-maquina:hover, .categoria-maquina.activa {
+  border-color: var(--taller-primario);
+  background: var(--taller-primario-suave);
+  box-shadow: none;
+}
+.categoria-maquina:focus-visible { outline-color: var(--taller-primario); }
+.categoria-maquina.activa::after { background: var(--taller-primario); }
+
+.pagina-catalogos aside {
+  background: var(--tec-menu);
+  border-color: rgb(148 163 184 / .2);
+  color: var(--tec-menu-texto);
+}
+.pagina-catalogos aside > nav { padding-block-start: var(--taller-menu-espacio-superior); }
+.pagina-catalogos aside > a { color: #fff; min-height: var(--taller-menu-alto-marca); }
+.pagina-catalogos aside .text-neutral { color: var(--tec-menu-secundario); }
+.pagina-catalogos aside .menu a:hover:not([aria-current]) {
+  background: rgb(148 163 184 / .12);
+  color: #fff;
+}
+
+@media (min-width: 72rem) {
+  body:has(> .nav) { padding-left: 16rem; }
+  .marca-app, .nav {
+    width: 16rem;
+    background: var(--tec-menu);
+    border-color: rgb(148 163 184 / .2);
+  }
+  .marca-app { height: var(--taller-menu-alto-marca); padding-inline: 1.5rem; }
+  .marca-app > a { color: #fff; }
+  .marca-app small, .nav-leyenda, .nav-pie { color: var(--tec-menu-secundario); }
+  .nav {
+    top: var(--taller-menu-alto-marca);
+    padding-block-start: var(--taller-menu-espacio-superior);
+    padding-inline: 1rem;
+  }
+  .nav::before { display: none; }
+  .nav-pie { padding-block-start: 1rem; }
+  .nav a:not([aria-current]) {
+    color: var(--tec-menu-texto);
+    background: transparent;
+  }
+  .nav a { min-height: 2.75rem; font-size: 1.0625rem; }
+  .nav a:hover:not([aria-current]) { color: #fff; background: rgb(148 163 184 / .12); }
+}
+
+@media print {
+  body { background: white; }
+  .tarjeta { box-shadow: none; }
+}
+
+:root {
+  --tec-azul: #1d4ed8;
+  --tec-cian: #06b6d4;
+  --tec-gradiente: linear-gradient(135deg, #2563eb, #08768b);
+  --tec-brillo: 0 8px 24px -8px rgb(37 99 235 / .55);
+  --tec-menu: #0b1120;
+  --tec-menu-texto: #cbd5e1;
+  --tec-menu-secundario: #a9b8ce;
+  --tec-fondo:
+    radial-gradient(56rem 26rem at 85% 0%, rgb(6 182 212 / .12), transparent 60%),
+    radial-gradient(44rem 24rem at 15% 0%, rgb(37 99 235 / .10), transparent 60%),
+    linear-gradient(rgb(15 23 42 / .035) 1px, transparent 1px) 0 0 / 2rem 2rem,
+    linear-gradient(90deg, rgb(15 23 42 / .035) 1px, transparent 1px) 0 0 / 2rem 2rem,
+    var(--taller-fondo);
+}

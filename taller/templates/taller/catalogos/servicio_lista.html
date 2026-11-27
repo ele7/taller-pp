@@ -1,0 +1,102 @@
+{% extends "taller/base_catalogos.html" %}
+{% load taller_extras %}
+{% block titulo %}Repuestos y servicios{% endblock %}
+
+{% block contenido %}
+<a class="btn btn-text btn-sm mb-3 gap-1 px-2" href="{% url 'taller:maestros' %}">
+  <span class="icon-[tabler--arrow-left] size-4" aria-hidden="true"></span>Catálogos
+</a>
+
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-semibold">Repuestos y servicios</h1>
+  <a class="btn btn-primary gap-2" href="{% url 'taller:servicio_nuevo' %}{% if tipo %}?tipo={{ tipo }}{% endif %}">
+    <span class="icon-[tabler--plus] size-5" aria-hidden="true"></span>{% if tipo == 'repuesto' %}Nuevo repuesto{% else %}Nueva línea{% endif %}
+  </a>
+</div>
+
+<nav class="tabs tabs-bordered mb-4" aria-label="Tipo de línea">
+  <a class="tab aria-[current=page]:tab-active" href="{% url 'taller:servicios' %}{% querystring tipo=None page=None %}" {% if not tipo %}aria-current="page"{% endif %}>Todos</a>
+  <a class="tab aria-[current=page]:tab-active" href="{% url 'taller:servicios' %}{% querystring tipo='repuesto' page=None %}" {% if tipo == 'repuesto' %}aria-current="page"{% endif %}>Repuestos</a>
+  <a class="tab aria-[current=page]:tab-active" href="{% url 'taller:servicios' %}{% querystring tipo='mano_obra' page=None %}" {% if tipo == 'mano_obra' %}aria-current="page"{% endif %}>Mano de obra</a>
+</nav>
+
+<section class="card card-border" aria-label="Resultados del catálogo">
+  <div class="card-body gap-4">
+    <form class="form-catalogo flex flex-wrap items-end gap-2" method="get" role="search" aria-label="Buscar en el catálogo">
+      {% if tipo %}<input type="hidden" name="tipo" value="{{ tipo }}">{% endif %}
+      <div class="min-w-48 flex-1">
+        <label class="sr-only" for="catalogo-q">Nombre o código SKU</label>
+        <input class="input" id="catalogo-q" type="search" name="q" value="{{ busqueda }}" placeholder="Buscar por nombre o SKU">
+      </div>
+      <button class="btn btn-primary gap-2" type="submit">
+        <span class="icon-[tabler--search] size-5" aria-hidden="true"></span>Buscar
+      </button>
+      {% if busqueda %}<a class="btn btn-soft" href="{% url 'taller:servicios' %}{% querystring q=None page=None %}">Limpiar</a>{% endif %}
+    </form>
+
+    {% if servicios %}
+    {% comment %}
+      El contenedor del scroll lleva tabindex="0" y role="region" con nombre
+      accesible: sin tabindex, quien navega solo con teclado no puede
+      desplazar la tabla cuando se desborda a lo ancho.
+    {% endcomment %}
+    <div class="tabla-catalogo-caja" tabindex="0" role="region" aria-labelledby="titulo-tabla-servicios">
+      <table class="table table-sm tabla-catalogo">
+        {% comment %} Visible a proposito: nombra la tabla para el lector de pantalla y a la
+           vez le muestra el total a quien ve la pantalla. {% endcomment %}
+        <caption class="pb-2 text-start text-sm text-neutral" id="titulo-tabla-servicios">
+          {{ pagina.paginator.count }} resultado{{ pagina.paginator.count|pluralize }} en el catálogo
+        </caption>
+        <thead>
+          <tr>
+            <th class="celda-ancha" scope="col">Nombre</th>
+            <th scope="col">Código / SKU</th>
+            {% if not tipo %}<th scope="col">Tipo</th>{% endif %}
+            <th class="text-end" scope="col">Precio sugerido</th>
+            <th scope="col"><span class="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for servicio in servicios %}
+          <tr{% if not servicio.activo %} class="text-neutral"{% endif %}>
+            <td class="celda-ancha" data-etiqueta="Nombre">
+              <a class="link link-primary font-medium" href="{% url 'taller:servicio_editar' servicio.pk %}">{{ servicio.nombre }}</a>
+              {% if not servicio.activo %}<span class="badge badge-soft badge-sm ms-1">Inactivo</span>{% endif %}
+            </td>
+            <td data-etiqueta="Código / SKU">
+              {% if servicio.codigo %}<code class="kbd kbd-sm">{{ servicio.codigo }}</code>{% else %}<span class="text-neutral">—</span>{% endif %}
+            </td>
+            {% if not tipo %}<td data-etiqueta="Tipo">{{ servicio.get_tipo_display }}</td>{% endif %}
+            <td class="text-end tabular-nums" data-etiqueta="Precio sugerido">{{ servicio.precio_sugerido|pesos }}</td>
+            <td class="celda-accion text-end">
+              <a class="btn btn-sm btn-text gap-1" href="{% url 'taller:servicio_editar' servicio.pk %}">
+                <span class="icon-[tabler--pencil] size-4" aria-hidden="true"></span>Editar<span class="sr-only"> {{ servicio.nombre }}</span>
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="py-8 text-center text-neutral">
+        {% if busqueda %}No encontramos resultados para «{{ busqueda }}».{% else %}Todavía no hay registros en esta categoría.{% endif %}
+      </p>
+    {% endif %}
+
+    {% if pagina.has_other_pages %}
+    <nav class="flex items-center justify-between gap-2" aria-label="Páginas del catálogo">
+      {% if pagina.has_previous %}
+        <a class="btn btn-soft btn-sm gap-1" href="{% url 'taller:servicios' %}{% querystring page=pagina.previous_page_number %}">
+          <span class="icon-[tabler--arrow-left] size-4" aria-hidden="true"></span>Anterior</a>
+      {% else %}<span></span>{% endif %}
+      <span class="text-sm text-neutral">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+      {% if pagina.has_next %}
+        <a class="btn btn-soft btn-sm gap-1" href="{% url 'taller:servicios' %}{% querystring page=pagina.next_page_number %}">
+          Siguiente<span class="icon-[tabler--arrow-left] size-4 rotate-180" aria-hidden="true"></span></a>
+      {% else %}<span></span>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

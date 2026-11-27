@@ -1,0 +1,52 @@
+{% extends "taller/base.html" %}
+{% load static %}
+{% block titulo %}Clientes{% endblock %}
+{% block estilos_modulo %}<link rel="stylesheet" href="{% static 'taller/clientes.css' %}">{% endblock %}
+{% block contenido %}
+<div class="clientes-erp">
+  <header class="cabecera"><div><h1>Clientes</h1><p class="suave">Contactos, equipos y órdenes del taller</p></div>
+    <a class="btn primario" href="{% url 'taller:cliente_nuevo' %}">+ Nuevo cliente</a>
+  </header>
+  <dl class="cl-indicadores">
+    <div><dt>Total de clientes</dt><dd>{{ total }}</dd></div>
+    <div><dt>Con órdenes activas</dt><dd>{{ activos }}</dd></div>
+    <div><dt>Con OT ingresada este mes</dt><dd>{{ del_mes }}</dd></div>
+    <div><dt>Nuevos · últimos 30 días</dt><dd>{{ nuevos }}</dd></div>
+  </dl>
+  <section class="tarjeta cl-listado" aria-label="Directorio de clientes">
+    <form action="{% url 'taller:clientes' %}" method="get" id="cl-filtros" class="cl-filtros" role="search">
+      <div class="cl-busqueda"><label for="cl-q">Buscar cliente</label>
+        <input type="search" id="cl-q" name="q" value="{{ q }}" maxlength="120" placeholder="Nombre, RUT, teléfono o correo"></div>
+      <div><label for="cl-comuna">Comuna</label><select id="cl-comuna" name="comuna">
+        <option value="">Todas</option>{% for opcion in comunas %}<option value="{{ opcion }}" {% if opcion == comuna %}selected{% endif %}>{{ opcion }}</option>{% endfor %}
+      </select></div>
+      <div><label for="cl-actividad">Actividad</label><select id="cl-actividad" name="actividad">
+        <option value="">Todas</option><option value="activos" {% if actividad == 'activos' %}selected{% endif %}>Con OT activa</option>
+        <option value="sin_activas" {% if actividad == 'sin_activas' %}selected{% endif %}>Sin OT activa</option>
+      </select></div>
+      <details class="cl-mas-filtros" {% if equipos or orden or filas != "10" %}open{% endif %}>
+        <summary class="btn">Más filtros</summary>
+        <div class="cl-filtros-extra">
+          <div><label for="cl-equipos">Máquinas</label><select id="cl-equipos" name="equipos">
+            <option value="">Todas</option><option value="con" {% if equipos == 'con' %}selected{% endif %}>Con máquinas</option>
+            <option value="sin" {% if equipos == 'sin' %}selected{% endif %}>Sin máquinas</option>
+          </select></div>
+          <div><label for="cl-orden">Ordenar por</label><select id="cl-orden" name="orden">
+            <option value="">Última actividad</option><option value="nombre" {% if orden == 'nombre' %}selected{% endif %}>Nombre</option>
+            <option value="ordenes" {% if orden == 'ordenes' %}selected{% endif %}>Cantidad de OT</option>
+          </select></div>
+          <div><label for="cl-filas">Filas por página</label><select id="cl-filas" name="filas">
+            <option value="10">10</option><option value="25" {% if filas == '25' %}selected{% endif %}>25</option>
+            <option value="50" {% if filas == '50' %}selected{% endif %}>50</option>
+          </select></div>
+        </div>
+      </details>
+      <button class="btn" type="submit">Buscar</button>
+      <a class="btn" href="{% url 'taller:clientes' %}">Limpiar</a>
+    </form>
+    <p id="cl-aviso" role="status" class="suave"></p>
+    <div id="cl-resultados">{% include "taller/parciales/_clientes_resultados.html" %}</div>
+  </section>
+</div>
+<script src="{% static 'taller/clientes.js' %}" defer></script>
+{% endblock %}

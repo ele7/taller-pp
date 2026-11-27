@@ -1,0 +1,26 @@
+{% load static %}<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Etiquetas · OT {{ ot.numero }}</title>
+  <link rel="stylesheet" href="{% static 'taller/etiquetas.css' %}">
+</head>
+<body>
+  <main>
+    <div class="acciones">
+      <a href="{{ ot.get_absolute_url }}">Volver a la OT</a>
+      <button type="button" onclick="window.print()">Imprimir etiquetas</button>
+    </div>
+    {% for etiqueta in etiquetas %}
+      <article class="etiqueta">
+        <img src="data:image/png;base64,{{ etiqueta.qr }}" alt="QR de la ficha de la máquina" width="96" height="96">
+        <div><strong>OT {{ ot.numero }}</strong><p>{{ etiqueta.maquina }}</p>
+        {% if etiqueta.maquina.n_serie %}<p>Serie {{ etiqueta.maquina.n_serie }}</p>{% endif %}</div>
+      </article>
+    {% empty %}
+      <p>Esta orden aún no tiene máquinas.</p>
+    {% endfor %}
+  </main>
+</body>
+</html>

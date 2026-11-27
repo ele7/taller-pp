@@ -1,0 +1,18 @@
+{% extends "taller/base.html" %}
+{% block titulo %}Documento · OT {{ ot.numero }}{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ ot.get_absolute_url }}">← OT {{ ot.numero }}</a>
+<div class="cabecera"><div><p class="sobre-titulo">Revisar antes de emitir</p><h1>Documento de la OT {{ ot.numero }}</h1></div></div>
+<form method="get" class="tarjeta">
+  <div class="campo"><label for="tipo-documento">Documento a preparar</label><select id="tipo-documento" name="tipo">{% for valor, texto in tipos %}<option value="{{ valor }}" {% if d.tipo == valor %}selected{% endif %}>{{ texto }}</option>{% endfor %}</select></div>
+  <button type="submit">Actualizar vista previa</button>
+</form>
+{% if d.errores %}<div class="mensaje aviso"><strong>Falta completar antes de emitir:</strong><ul>{% for error in d.errores %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" class="tarjeta">
+  {% csrf_token %}{{ form.codigo }}<input type="hidden" name="tipo" value="{{ d.tipo }}">
+  {{ form.non_field_errors }}{{ form.codigo.errors }}{{ form.tipo.errors }}
+  <p>Emitir conserva esta versión y su PDF. No cambia el estado de la OT ni realiza movimientos de inventario.</p>
+  <button class="primario ancho" type="submit" {% if d.errores %}disabled{% endif %}>Emitir {{ d.titulo|lower }} y generar PDF</button>
+</form>
+<iframe class="documento-vista" title="Vista previa del documento" sandbox="" srcdoc="{{ html_previa }}"></iframe>
+{% endblock %}
