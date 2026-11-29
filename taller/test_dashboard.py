@@ -84,3 +84,55 @@ class DashboardRentabilidadTests(TestCase):
         self.assertEqual(clp(1234567), "$1.234.567")
         self.assertEqual(corto(1_200_000), "$1,2M")
         self.assertEqual(corto(810_000), "$810k")
+
+
+class DashboardCuadreTests(TestCase):
+    """Cuadre de la venta, OT facturadas y márgenes negativos."""
+
+    def setUp(self):
+        self.hoy = timezone.localdate()
+        self.cliente = Cliente.objects.create(nombre="Prueba")
+
+    def _ot(self, venta, costo, confirmado=True, estado=EstadoOT.ENTREGADA):
+        ot = OT.objects.create(cliente=self.cliente, fecha_recepcion=self.hoy, estado=EstadoOT.ENTREGADA)
+        item = crear_item(ot)
+        LineaOT.objects.create(item=item, tipo=TipoLinea.REPUESTO, descripcion="Repuesto",
+                               valor_unitario=venta, costo_unitario=costo)
+        ItemOT.objects.filter(pk=item.pk).update(costos_confirmados=confirmado)
+        if estado != EstadoOT.ENTREGADA:
+            ot.estado = estado
+            ot.save()
+        return ot
+
+    def test_ot_facturada_sigue_contando_como_venta(self):
+        self._ot(10000, 4000)
+        self._ot(5000, 1000, estado=EstadoOT.FACTURADA)
+        data = calcular(hoy=self.hoy)
+        self.assertEqual(data["kpis"]["venta"], "$15.000")
+        self.assertEqual(data["kpis"]["n"], 2)
+
+    def test_grafico_del_mes_cuadra_con_venta_del_periodo(self):
+        self._ot(10000, 4000)
+        self._ot(8000, 2000, confirmado=False)
+        data = calcular(hoy=self.hoy)
+        mes = data["meses"][-1]
+        self.assertEqual(clp(mes["venta"]), data["kpis"]["venta"])
+        self.assertEqual(mes["costo"], 4000)
+        self.assertEqual(mes["sin_costo"], 1)
+        self.assertEqual(data["kpis"]["n_sin_costo"], 1)
+
+    def test_margen_negativo_por_tipo_se_marca(self):
+        for _ in range(5):
+            self._ot(1000, 1240)
+        tipo = calcular(hoy=self.hoy)["tipos"][0]
+        self.assertEqual(tipo["pct"], -24)
+        self.assertTrue(tipo["negativo"])
+        self.assertEqual(tipo["ancho"], 100)
+
+    def test_pagina_sin_selector_de_fuente_ni_pestanas(self):
+        User = get_user_model()
+        self.client.force_login(User.objects.create_superuser("adm", "a@a.cl", "x"))
+        r = self.client.get(URL)
+        self.assertNotContains(r, "rd-selector-fuente")
+        self.assertNotContains(r, "pestanas.js")
+        self.assertContains(r, "Por cobrar al retiro")

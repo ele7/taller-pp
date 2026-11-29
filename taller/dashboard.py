@@ -22,6 +22,9 @@ LISTA = EstadoOT.LISTA
 APROBADA = EstadoOT.APROBADA
 PRESUPUESTADA = EstadoOT.PRESUPUESTADA
 RECHAZADA = EstadoOT.RECHAZADA
+FACTURADA = EstadoOT.FACTURADA
+# Una OT facturada ya fue entregada: cuenta como venta cerrada.
+CERRADAS = (ENTREGADA, FACTURADA)
 
 MESES = ["ene", "feb", "mar", "abr", "may", "jun",
          "jul", "ago", "sep", "oct", "nov", "dic"]
@@ -96,7 +99,8 @@ def primera_fecha(ot, estado):
 
 
 def fecha_entrega(ot):
-    return primera_fecha(ot, ENTREGADA)
+    """Fecha de entrega; si la OT se facturó sin pasar por Entregada, la de facturación."""
+    return primera_fecha(ot, ENTREGADA) or primera_fecha(ot, FACTURADA)
 
 
 def fecha_lista(ot):
@@ -175,7 +179,7 @@ def calcular(periodo="mes", hoy=None):
     a_grafico, m_grafico = _meses_atras(hoy, MESES_GRAFICO)[0]
     desde = min(ini, hoy.replace(month=1, day=1), dt.date(a_grafico, m_grafico, 1)) - dt.timedelta(days=31)
 
-    qs = (OT.objects.filter(Q(estado__in=(ENTREGADA, LISTA, APROBADA)) | Q(eventos_estado__fecha__date__gte=desde)).distinct()
+    qs = (OT.objects.filter(Q(estado__in=(*CERRADAS, LISTA, APROBADA)) | Q(eventos_estado__fecha__date__gte=desde)).distinct()
           .select_related("cliente")
           .prefetch_related("items__maquina", "items__lineas",
                            "items__costos_adicionales", "eventos_estado"))
@@ -188,7 +192,7 @@ def calcular(periodo="mes", hoy=None):
             cache[ot.pk] = montos(ot)
         return cache[ot.pk]
 
-    entregadas = [(ot, fecha_entrega(ot)) for ot in ots if ot.estado == ENTREGADA]
+    entregadas = [(ot, fecha_entrega(ot)) for ot in ots if ot.estado in CERRADAS]
     sin_fecha = sum(1 for _, f in entregadas if f is None)
     entregadas = [(ot, f) for ot, f in entregadas if f]
 
@@ -223,15 +227,19 @@ def calcular(periodo="mes", hoy=None):
         "n_confirmadas": len(confirmadas),
         "por_cobrar": clp(por_cobrar),
         "n_por_cobrar": sum(1 for s in saldos if s > 0),
+        "n_sin_costo": n - len(confirmadas),
     }
 
     # --- venta y margen por mes (últimos 6) ---
     meses = []
     for a, mes in _meses_atras(hoy, MESES_GRAFICO):
-        del_mes = [o for o, f in entregadas if f.year == a and f.month == mes and m(o).margen is not None]
+        del_mes = [o for o, f in entregadas if f.year == a and f.month == mes]
+        conf = [o for o in del_mes if m(o).margen is not None]
         v = sum((m(o).venta for o in del_mes), Decimal(0))
-        mg = sum((m(o).margen for o in del_mes), Decimal(0))
-        meses.append({"etiqueta": MESES[mes - 1], "venta": v, "margen": mg, "costo": v - mg})
+        vc = sum((m(o).venta for o in conf), Decimal(0))
+        mg = sum((m(o).margen for o in conf), Decimal(0))
+        meses.append({"etiqueta": MESES[mes - 1], "venta": v, "margen": mg, "costo": vc - mg,
+                      "sin_costo": len(del_mes) - len(conf)})
     tope = max((max(x["venta"], x["costo"]) for x in meses), default=0)
     for x in meses:
         x["alto_venta"] = _pct(max(x["venta"], 0), tope)
@@ -239,6 +247,7 @@ def calcular(periodo="mes", hoy=None):
         x["venta_corto"] = corto(x["venta"]) if x["venta"] else ""
         x["costo_corto"] = corto(x["costo"]) if x["costo"] else ""
     meses_con_datos = sum(1 for x in meses if x["venta"])
+    meses_parciales = any(x["sin_costo"] for x in meses)
 
     # --- mezcla mano de obra / repuestos ---
     vmo = sum((m(o).venta_mo for o in confirmadas), Decimal(0))
@@ -263,9 +272,11 @@ def calcular(periodo="mes", hoy=None):
     tipos = [{"nombre": t, "pct": _pct(mg, v), "venta": corto(v)}
              for t, (v, mg) in por_tipo.items() if v]
     tipos.sort(key=lambda x: x["pct"], reverse=True)
+    tope_pct = max((abs(t["pct"]) for t in tipos), default=0)
     for t in tipos:
-        t["ancho"] = max(t["pct"], 0)
-        t["bajo"] = t["pct"] < 30
+        t["ancho"] = round(abs(t["pct"]) * 100 / tope_pct) if tope_pct else 0
+        t["negativo"] = t["pct"] < 0
+        t["bajo"] = 0 <= t["pct"] < 30
 
     # --- presupuestos (requiere historial de estados) ---
     hay_eventos = any(ot.eventos_estado.all() for ot in ots)
@@ -359,6 +370,7 @@ def calcular(periodo="mes", hoy=None):
         "suficientes": len(confirmadas) >= MIN_OT_GRAFICOS,
         "min_ot": MIN_OT_GRAFICOS,
         "meses": meses, "graficar_meses": meses_con_datos >= 2,
+        "meses_parciales": meses_parciales,
         "mezcla": mezcla, "tipos": tipos,
         "presupuestos": presupuestos,
         "tiempos": tiempos,
