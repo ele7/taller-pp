@@ -63,10 +63,6 @@
   .ot-principal { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
   .ot-dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (min-width: 72rem) {
-  .pagina-ot-detalle .marca-app, .pagina-ot-detalle .nav { background: #142542; border-color: #2b4164; }
-  .pagina-ot-detalle .nav a[aria-current="page"] { background: #076946; color: white; }
-}
 @media print {
   .ot-cabecera-fija { position: static; }
   .ot-ficha [data-ot-panel][hidden] { display: block !important; }

@@ -44,7 +44,7 @@
   <a href="{% url 'taller:maestros' %}" {% tab_activa "maestros" "marcas" "marca_editar" "marca_eliminar" "servicios" "servicio_nuevo" "servicio_editar" "packs" "pack_nuevo" "pack_editar" "pack_eliminar" %}>
     <svg aria-hidden="true"><use href="#icono-maestros"/></svg><span>Catálogos</span>
   </a>
-  <a href="{% url 'taller:facturacion' %}" {% tab_activa "facturacion" "documento_tributario" %}>
+  <a class="nav-secundaria" href="{% url 'taller:facturacion' %}" {% tab_activa "facturacion" "documento_tributario" %}>
     <svg aria-hidden="true"><use href="#icono-documento"/></svg><span>Facturación</span>
   </a>
   {% if request.user|puede_ver_costos %}<a class="nav-secundaria" href="{% url 'taller:rentabilidad_dashboard' %}" {% tab_activa "rentabilidad_dashboard" %}><svg aria-hidden="true"><use href="#icono-reporte"/></svg><span>Rentabilidad</span></a>{% endif %}

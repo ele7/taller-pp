@@ -31,15 +31,29 @@ header.sticky {
   backdrop-filter: blur(12px);
 }
 
-aside .menu a {
-  padding-block: .625rem;
-  border-radius: .625rem;
-  font-size: 1.0625rem;
-  font-weight: 500;
+/* Menú lateral: mismas medidas, iconos y tipografía que el de base.html
+   (marca 9rem, nav con 3rem arriba y 1rem a los lados, ítems de 44px). */
+.pagina-catalogos aside > a { gap: .7rem; padding: 1.3rem 1.5rem; }
+.pagina-catalogos .marca-icono {
+  display: grid; place-items: center; flex: 0 0 auto;
+  width: 40px; height: 44px; border-radius: 12px;
+  color: #fff; background: var(--tec-gradiente); box-shadow: var(--tec-brillo);
 }
-aside .menu a[aria-current="page"] * { color: inherit; }
-aside .text-xs { font-size: .875rem; }
-aside nav > p { font-weight: 700; letter-spacing: .08em; }
+.pagina-catalogos .marca-icono svg { width: 23px; height: 23px; }
+.pagina-catalogos aside > a strong { font-size: 1.2rem; line-height: 1.15; letter-spacing: -.03em; }
+.pagina-catalogos aside > a small { display: block; margin-top: .35rem; font-size: 1rem; }
+.pagina-catalogos aside > nav { padding: var(--taller-menu-espacio-superior) 1rem 1rem; }
+.pagina-catalogos aside nav > p { margin: .2rem .75rem .5rem; padding: 0; font-size: .85rem; font-weight: 400; letter-spacing: .08em; }
+.pagina-catalogos aside .menu { gap: .35rem; }
+.pagina-catalogos aside .menu a {
+  min-height: 44px; gap: .8rem; padding: .6rem .75rem;
+  border: 1px solid transparent; border-radius: 7px;
+  font-size: 1.0625rem; font-weight: 600; line-height: 1.5;
+}
+.pagina-catalogos aside .menu a[aria-current="page"] * { color: inherit; }
+.pagina-catalogos aside > p { padding: 1rem 1.5rem; font-size: 1rem; line-height: 1.6; }
+.icono-menu { width: 20px; height: 20px; flex: 0 0 auto; }
+nav.fixed .icono-menu { width: 24px; height: 24px; }
 
 nav.fixed a { font-size: .875rem; font-weight: 600; }
 

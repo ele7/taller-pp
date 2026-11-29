@@ -1,7 +1,7 @@
 {% extends "taller/base.html" %}
 {% load static taller_extras %}
 {% block titulo %}OT {{ ot.numero }}{% endblock %}
-{% block estilos_modulo %}<link rel="stylesheet" href="{% static 'taller/ot-detalle.css' %}">{% endblock %}
+{% block estilos_modulo %}<link rel="stylesheet" href="{% static 'taller/ot-detalle.css' %}?v=menu-1">{% endblock %}
 {% block atributos_body %} class="pagina-ot-detalle"{% endblock %}
 {% block contenido %}
 <div class="ot-ficha" data-ot="{{ ot.numero }}" data-usuario="{{ request.user.pk }}" data-nota-guardada="{% if request.GET.nota == 'guardada' %}1{% endif %}">

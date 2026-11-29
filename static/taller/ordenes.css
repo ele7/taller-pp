@@ -5,14 +5,11 @@
   --acento-suave: var(--erp-resalte);
   background: var(--erp-fondo);
 }
-.pagina-ordenes :is(.marca-icono, .avatar-cuenta, .nav a[aria-current="page"], .btn.primario, button.primario) {
+/* El menú lateral, la marca y el avatar usan los colores de tema.css en todas las pantallas. */
+.pagina-ordenes :is(.btn.primario, button.primario) {
   color: #fff;
   background: var(--erp-primario);
   box-shadow: none;
-}
-.pagina-ordenes .nav a[aria-current="page"] { background: var(--erp-primario); }
-@media (min-width: 72rem) {
-  .pagina-ordenes :is(.marca-app, .nav) { background: var(--erp-menu); }
 }
 .pagina-ordenes #contenido { max-width: none; padding: clamp(.85rem, 2.5vw, 2rem); }
 .ot-admin { max-width: 100rem; margin-inline: auto; min-width: 0; }

@@ -12,16 +12,18 @@
 <title>{% block titulo %}Catálogos{% endblock %} · Taller</title>
 <link rel="stylesheet" href="{% static 'taller/catalogos-ui.css' %}">
 <link rel="stylesheet" href="{% static 'taller/tema.css' %}?v=menu-3">
-<link rel="stylesheet" href="{% static 'taller/catalogos-tema.css' %}">
+<link rel="stylesheet" href="{% static 'taller/catalogos-tema.css' %}?v=menu-1">
 </head>
 <body class="pagina-catalogos min-h-dvh bg-base-200 text-base-content">
+{% include "taller/parciales/_iconos.html" %}
+{% include "taller/parciales/_equipos_iconos.html" %}
 <a class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:btn focus:btn-primary" href="#contenido">Ir al contenido</a>
 
 {# --- Navegacion lateral (escritorio) ------------------------------------- #}
 <aside class="hidden lg:fixed lg:inset-y-0 lg:start-0 lg:z-30 lg:flex lg:w-64 lg:flex-col lg:border-e lg:border-base-300 lg:bg-base-100">
   <a class="flex items-center gap-3 px-5 py-4" href="{% url 'taller:lista' %}" aria-label="Taller, inicio">
-    <span class="flex size-10 shrink-0 items-center justify-center rounded-box bg-primary/10 text-primary">
-      <span class="icon-[tabler--tractor] size-6" aria-hidden="true"></span>
+    <span class="marca-icono">
+      <svg aria-hidden="true"><use href="#icono-maquina"/></svg>
     </span>
     <span class="leading-tight">
       <strong class="block text-sm">Taller<br>Agroforestal</strong>
@@ -33,18 +35,18 @@
     <p class="px-2 pb-1 pt-3 text-xs font-semibold tracking-wide text-neutral">MI TALLER</p>
     <ul class="menu w-full gap-1 p-0">
       <li><a class="aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:lista' %}" {% tab_activa "lista" "ordenes" "ot" "ot_estado" "valorizar" "costos_ot" "costos_item" "documento_previa" "documento" "documento_pdf" %}>
-        <span class="icon-[tabler--clipboard-list] size-5" aria-hidden="true"></span>Órdenes</a></li>
+        <svg class="icono-menu" aria-hidden="true"><use href="#icono-ot"/></svg>Órdenes</a></li>
       <li><a class="aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:recepcion' %}" {% tab_activa "recepcion" "recepcion_completa" %}>
-        <span class="icon-[tabler--plus] size-5" aria-hidden="true"></span>Nueva OT</a></li>
+        <svg class="icono-menu" aria-hidden="true"><use href="#icono-mas"/></svg>Nueva OT</a></li>
       <li><a class="aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:clientes' %}" {% tab_activa "clientes" "cliente" "cliente_nuevo" "cliente_editar" "cliente_eliminar" "maquina" "maquina_nueva" "maquina_editar" "maquina_eliminar" %}>
-        <span class="icon-[tabler--users] size-5" aria-hidden="true"></span>Clientes</a></li>
+        <svg class="icono-menu" aria-hidden="true"><use href="#icono-clientes"/></svg>Clientes</a></li>
       <li><a class="aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:maestros' %}" {% tab_activa "maestros" "marcas" "marca_editar" "marca_eliminar" "servicios" "servicio_nuevo" "servicio_editar" "packs" "pack_nuevo" "pack_editar" "pack_eliminar" "fallas_catalogo" "falla_nueva" "falla_editar" %}>
-        <span class="icon-[tabler--book-2] size-5" aria-hidden="true"></span>Catálogos</a></li>
+        <svg class="icono-menu" aria-hidden="true"><use href="#icono-maestros"/></svg>Catálogos</a></li>
       <li><a class="aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:facturacion' %}" {% tab_activa "facturacion" "documento_tributario" %}>
-        <span class="icon-[tabler--file-invoice] size-5" aria-hidden="true"></span>Facturación</a></li>
+        <svg class="icono-menu" aria-hidden="true"><use href="#icono-documento"/></svg>Facturación</a></li>
       {% if request.user|puede_ver_costos %}
       <li><a class="aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:rentabilidad_dashboard' %}" {% tab_activa "rentabilidad_dashboard" %}>
-        <span class="icon-[tabler--chart-line] size-5" aria-hidden="true"></span>Rentabilidad</a></li>
+        <svg class="icono-menu" aria-hidden="true"><use href="#icono-reporte"/></svg>Rentabilidad</a></li>
       {% endif %}
     </ul>
   </nav>
@@ -101,13 +103,13 @@
 {# --- Navegacion inferior (celular) -------------------------------------- #}
 <nav class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-base-300 bg-base-100 pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Navegación principal">
   <a class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-neutral aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:lista' %}" {% tab_activa "lista" "ordenes" "ot" "ot_estado" "valorizar" "costos_ot" "costos_item" "documento_previa" "documento" "documento_pdf" %}>
-    <span class="icon-[tabler--clipboard-list] size-6" aria-hidden="true"></span>Órdenes</a>
+    <svg class="icono-menu" aria-hidden="true"><use href="#icono-ot"/></svg>Órdenes</a>
   <a class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-neutral aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:recepcion' %}" {% tab_activa "recepcion" "recepcion_completa" %}>
-    <span class="icon-[tabler--plus] size-6" aria-hidden="true"></span>Nueva OT</a>
+    <svg class="icono-menu" aria-hidden="true"><use href="#icono-mas"/></svg>Nueva OT</a>
   <a class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-neutral aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:clientes' %}" {% tab_activa "clientes" "cliente" "cliente_nuevo" "cliente_editar" "cliente_eliminar" "maquina" "maquina_nueva" "maquina_editar" "maquina_eliminar" %}>
-    <span class="icon-[tabler--users] size-6" aria-hidden="true"></span>Clientes</a>
+    <svg class="icono-menu" aria-hidden="true"><use href="#icono-clientes"/></svg>Clientes</a>
   <a class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-neutral aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:maestros' %}" {% tab_activa "maestros" "marcas" "marca_editar" "marca_eliminar" "servicios" "servicio_nuevo" "servicio_editar" "packs" "pack_nuevo" "pack_editar" "pack_eliminar" "fallas_catalogo" "falla_nueva" "falla_editar" %}>
-    <span class="icon-[tabler--book-2] size-6" aria-hidden="true"></span>Catálogos</a>
+    <svg class="icono-menu" aria-hidden="true"><use href="#icono-maestros"/></svg>Catálogos</a>
 </nav>
 
 <script src="{% static 'taller/vendor/flyonui.js' %}"></script>
