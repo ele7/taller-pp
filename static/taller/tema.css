@@ -91,6 +91,8 @@ body {
 .pagina-catalogos aside > nav { padding-block-start: var(--taller-menu-espacio-superior); }
 .pagina-catalogos aside > a { color: #fff; min-height: var(--taller-menu-alto-marca); }
 .pagina-catalogos aside .text-neutral { color: var(--tec-menu-secundario); }
+/* FlyonUI pinta los enlaces de .menu con el color de texto base (oscuro): en el menú oscuro no se leían. */
+.pagina-catalogos aside .menu a:not([aria-current]) { color: var(--tec-menu-texto); }
 .pagina-catalogos aside .menu a:hover:not([aria-current]) {
   background: rgb(148 163 184 / .12);
   color: #fff;
