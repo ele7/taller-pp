@@ -1,18 +1,21 @@
 .clientes-erp { max-width: 94rem; margin-inline: auto; --cl-borde: #dce6ef; --cl-fondo: #f5f8fc; }
 .clientes-erp .tarjeta { border-color: var(--cl-borde); box-shadow: 0 2px 6px #18264108; }
-.cl-indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .6rem; margin: 0 0 .8rem; }
-.cl-indicadores div { min-width: 0; padding: .75rem; background: #e9f6f0; border: 1px solid var(--cl-borde); border-radius: .7rem; }
-.cl-indicadores div:nth-child(2) { background: #eaf3fd; }
-.cl-indicadores div:nth-child(3) { background: #f0eefb; }
-.cl-indicadores div:nth-child(4) { background: #fff4e8; }
-.cl-indicadores dt, .cl-contactos dt { font-size: .85rem; color: var(--suave); }
-.cl-indicadores dd { margin: .2rem 0 0; font-weight: 750; font-size: 1.35rem; }
+/* Indicadores: tarjetas blancas planas con icono, como el resumen del taller. */
+.cl-indicadores { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; margin: 0 0 .9rem; }
+.cl-indicadores li {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: .75rem; align-items: center;
+  min-width: 0; padding: .9rem 1rem; background: #fff; border: 1px solid var(--cl-borde); border-radius: .75rem;
+}
+.cl-indicadores svg { grid-row: 1 / 3; width: 2.5rem; height: 2.5rem; padding: .55rem; border-radius: .6rem; background: var(--acento-suave); color: var(--acento); }
+.cl-indicadores span, .cl-contactos dt { font-size: .85rem; color: var(--suave); }
+.cl-indicadores span { grid-column: 2; grid-row: 2; }
+.cl-indicadores strong { grid-column: 2; grid-row: 1; margin: 0; font-weight: 750; font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .cl-filtros { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; }
 .cl-busqueda { flex: 1 1 15rem; }
 .cl-filtros > div { min-width: min(9rem, 100%); }
 .cl-filtros input, .cl-filtros select { min-height: 44px; }
 .cl-mas-filtros[open] { flex: 1 1 100%; order: 1; }
-.cl-mas-filtros summary, .cl-acciones summary { list-style: none; cursor: pointer; }
+.cl-mas-filtros summary { list-style: none; cursor: pointer; }
 .cl-filtros-extra { margin-top: .35rem; padding: .65rem; background: var(--cl-fondo); border-radius: .55rem; }
 .cl-mas-filtros[open] .cl-filtros-extra { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .55rem; }
 .cl-exportar, .cl-paginas { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; margin-block: .6rem; }
@@ -33,7 +36,11 @@
 .cl-identidad small { display: block; font-weight: 400; }
 .cl-pendiente { color: #755119; }
 .cl-numero { display: inline-block; min-width: 1.65rem; padding: .15rem .25rem; text-align: center; background: var(--acento-suave); border-radius: .3rem; font-weight: 700; }
-.cl-acciones div { display: grid; min-width: 8rem; gap: .25rem; padding-top: .35rem; }
+.cl-acciones { display: flex; gap: .35rem; }
+.cl-accion { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--cl-borde); border-radius: .55rem; background: #fff; color: var(--tinta); }
+.cl-accion svg { width: 1.15rem; height: 1.15rem; }
+.cl-accion:hover { border-color: var(--acento); color: var(--acento); }
+.cl-whatsapp:hover { border-color: #1f8f4e; color: #1f8f4e; }
 .cl-ficha-cabecera { margin-block: .35rem .65rem; }
 .cl-encabezado { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem; }
 .cl-encabezado h1, .cl-encabezado p { margin: 0; }

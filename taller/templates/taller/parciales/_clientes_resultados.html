@@ -1,4 +1,4 @@
-<p class="suave" data-cl-cantidad>{{ pagina.paginator.count }} cliente{{ pagina.paginator.count|pluralize }}</p>
+<p data-cl-cantidad hidden>{{ pagina.paginator.count }} cliente{{ pagina.paginator.count|pluralize }}</p>
 {% if pagina %}
 <form method="post" action="{% url 'taller:clientes' %}{% querystring %}" data-cl-exportacion>
   {% csrf_token %}
@@ -35,11 +35,11 @@
         <td><a class="cl-numero" href="{% url 'taller:cliente' cliente.pk %}?seccion=maquinas" aria-label="{{ cliente.n_maquinas }} máquinas de {{ cliente.nombre }}">{{ cliente.n_maquinas }}</a></td>
         <td><a class="cl-numero" href="{% url 'taller:cliente' cliente.pk %}?seccion=ordenes" aria-label="{{ cliente.n_ots }} órdenes de {{ cliente.nombre }}">{{ cliente.n_ots }}</a></td>
         <td>{% if cliente.n_activas %}<span class="chip lista">OT activa</span>{% else %}<span class="suave">Sin OT activa</span>{% endif %}</td>
-        <td><details class="cl-acciones"><summary class="btn chico" aria-label="Acciones de {{ cliente.nombre }}">⋯</summary><div>
-          <a href="{% url 'taller:recepcion' %}?cliente={{ cliente.pk }}">Nueva OT</a>
-          <a href="{% url 'taller:cliente_editar' cliente.pk %}">Editar cliente</a>
-          {% if cliente.telefono_whatsapp %}<a href="https://wa.me/{{ cliente.telefono_whatsapp }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
-        </div></details></td>
+        <td><div class="cl-acciones">
+          <a class="cl-accion" href="{% url 'taller:recepcion' %}?cliente={{ cliente.pk }}" title="Nueva OT" aria-label="Nueva OT para {{ cliente.nombre }}"><svg aria-hidden="true"><use href="#icono-mas"/></svg></a>
+          <a class="cl-accion" href="{% url 'taller:cliente_editar' cliente.pk %}" title="Editar cliente" aria-label="Editar {{ cliente.nombre }}"><svg aria-hidden="true"><use href="#icono-lapiz"/></svg></a>
+          {% if cliente.telefono_whatsapp %}<a class="cl-accion cl-whatsapp" href="https://wa.me/{{ cliente.telefono_whatsapp }}" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp a {{ cliente.nombre }}"><svg aria-hidden="true"><use href="#icono-mensaje"/></svg></a>{% endif %}
+        </div></td>
       </tr>
       {% endfor %}
       </tbody>

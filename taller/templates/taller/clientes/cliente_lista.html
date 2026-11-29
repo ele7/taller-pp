@@ -1,18 +1,18 @@
 {% extends "taller/base.html" %}
 {% load static %}
 {% block titulo %}Clientes{% endblock %}
-{% block estilos_modulo %}<link rel="stylesheet" href="{% static 'taller/clientes.css' %}">{% endblock %}
+{% block estilos_modulo %}<link rel="stylesheet" href="{% static 'taller/clientes.css' %}?v=2">{% endblock %}
 {% block contenido %}
 <div class="clientes-erp">
   <header class="cabecera"><div><h1>Clientes</h1><p class="suave">Contactos, equipos y órdenes del taller</p></div>
     <a class="btn primario" href="{% url 'taller:cliente_nuevo' %}">+ Nuevo cliente</a>
   </header>
-  <dl class="cl-indicadores">
-    <div><dt>Total de clientes</dt><dd>{{ total }}</dd></div>
-    <div><dt>Con órdenes activas</dt><dd>{{ activos }}</dd></div>
-    <div><dt>Con OT ingresada este mes</dt><dd>{{ del_mes }}</dd></div>
-    <div><dt>Nuevos · últimos 30 días</dt><dd>{{ nuevos }}</dd></div>
-  </dl>
+  <ul class="cl-indicadores" aria-label="Indicadores de clientes">
+    <li><svg aria-hidden="true"><use href="#icono-clientes"/></svg><strong>{{ total }}</strong><span>Total de clientes</span></li>
+    <li><svg aria-hidden="true"><use href="#icono-maquina"/></svg><strong>{{ activos }}</strong><span>Con órdenes activas</span></li>
+    <li><svg aria-hidden="true"><use href="#icono-ot"/></svg><strong>{{ del_mes }}</strong><span>Con OT ingresada este mes</span></li>
+    <li><svg aria-hidden="true"><use href="#icono-mas"/></svg><strong>{{ nuevos }}</strong><span>Nuevos · últimos 30 días</span></li>
+  </ul>
   <section class="tarjeta cl-listado" aria-label="Directorio de clientes">
     <form action="{% url 'taller:clientes' %}" method="get" id="cl-filtros" class="cl-filtros" role="search">
       <div class="cl-busqueda"><label for="cl-q">Buscar cliente</label>
@@ -44,7 +44,7 @@
       <button class="btn" type="submit">Buscar</button>
       <a class="btn" href="{% url 'taller:clientes' %}">Limpiar</a>
     </form>
-    <p id="cl-aviso" role="status" class="suave"></p>
+    <p id="cl-aviso" role="status" class="suave solo-lectores"></p>
     <div id="cl-resultados">{% include "taller/parciales/_clientes_resultados.html" %}</div>
   </section>
 </div>

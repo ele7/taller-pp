@@ -31,6 +31,7 @@
       if (!respuesta.ok) throw new Error('No se pudo cargar');
       resultados.innerHTML = await respuesta.text();
       actualizarSeleccion();
+      aviso.classList.add('solo-lectores');
       aviso.textContent = resultados.querySelector('[data-cl-cantidad]').textContent;
       if (historial === 'pagina') {
         window.history.pushState(null, '', url);
@@ -38,7 +39,10 @@
         resultados.focus({ preventScroll: true });
       } else if (historial === 'filtro') window.history.replaceState(null, '', url);
     } catch (error) {
-      if (error.name !== 'AbortError') aviso.textContent = 'No pudimos actualizar el listado. Intenta buscar de nuevo.';
+      if (error.name !== 'AbortError') {
+        aviso.classList.remove('solo-lectores');
+        aviso.textContent = 'No pudimos actualizar el listado. Intenta buscar de nuevo.';
+      }
     } finally {
       if (solicitud === actual) resultados.removeAttribute('aria-busy');
     }
