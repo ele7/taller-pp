@@ -1,0 +1,30 @@
+/* Módulo de facturación. Interfaz plana. */
+.fc { max-width: 75rem; margin-inline: auto; }
+.fc-seccion { margin: 1.5rem 0 .6rem; font-size: 1.2rem; }
+.fc-contador { display: inline-block; min-width: 1.6em; padding: 0 .4em; border-radius: 1em; background: #eaf2f5; font-size: .85rem; text-align: center; }
+.fc-grupo { margin-bottom: .85rem; }
+.fc-grupo-cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: .5rem; }
+.fc-grupo-cabecera h3 { margin: 0; font-size: 1.05rem; }
+.fc-grupo-cabecera p { margin: .2rem 0 0; }
+.fc-monto { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.fc-monto small { font-size: .75rem; font-weight: 400; color: var(--taller-secundario); }
+.fc-tabla { width: 100%; border-collapse: collapse; margin: .75rem 0; font-size: .9rem; }
+.fc-tabla :is(th, td) { padding: .5rem; text-align: left; border-bottom: 1px solid var(--taller-borde); vertical-align: top; }
+.fc-tabla input[type="checkbox"] { width: 1.3rem; height: 1.3rem; }
+.fc-num { text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fc-bloqueada { color: var(--taller-secundario); }
+.fc-subtitulo td { background: #f5f8f9; font-weight: 650; font-size: .85rem; }
+.fc-aviso, .fc-borrador { background: #fff0e4; color: #8d4e15; }
+.fc-registrado, .fc-aceptado { background: #e5f3ee; color: #23574c; }
+.fc-rechazado { background: #fbe9e9; color: #a33f3f; }
+.fc-aviso-texto { color: #8d4e15; font-weight: 600; }
+.fc-columnas { display: grid; gap: .85rem; align-items: start; }
+.fc-lateral { display: grid; gap: .85rem; }
+.fc-totales { display: grid; gap: .3rem; max-width: 18rem; margin: .5rem 0 0 auto; }
+.fc-totales div, .fc-datos div { display: flex; justify-content: space-between; gap: 1rem; }
+.fc-totales dd, .fc-datos dd { margin: 0; font-variant-numeric: tabular-nums; }
+.fc-total { padding-top: .3rem; border-top: 1px solid var(--taller-borde); font-weight: 800; font-size: 1.1rem; }
+.fc-datos { display: grid; gap: .4rem; }
+.fc-datos dt { color: var(--taller-secundario); }
+.fc-descartar { margin-top: .75rem; }
+@media (min-width: 60rem) { .fc-columnas { grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr); } }

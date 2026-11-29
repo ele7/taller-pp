@@ -3,11 +3,15 @@ from django.views.generic import TemplateView
 
 from . import views
 from .views_dashboard import rentabilidad_dashboard
+from . import views_facturacion
 
 app_name = "taller"
 
 urlpatterns = [
     path("rentabilidad/", rentabilidad_dashboard, name="rentabilidad_dashboard"),
+    path("facturacion/", views_facturacion.facturacion_lista, name="facturacion"),
+    path("facturacion/preparar/", views_facturacion.facturacion_preparar, name="facturacion_preparar"),
+    path("facturacion/<int:pk>/", views_facturacion.documento_tributario, name="documento_tributario"),
     path("manifest.webmanifest", TemplateView.as_view(
         template_name="taller/manifest.json", content_type="application/manifest+json"
     ), name="manifest"),
@@ -24,7 +28,6 @@ urlpatterns = [
     path("comprobante/<uuid:token>/", views.comprobante_recepcion, name="comprobante_recepcion"),
     path("ot/<int:numero>/", views.ot_detalle, name="ot"),
     path("ot/<int:numero>/estado/", views.ot_estado, name="ot_estado"),
-    path("ot/<int:numero>/factura/", views.factura_ot, name="factura_ot"),
     path("ot/<int:numero>/notas/", views.ot_nota, name="ot_nota"),
     path("ot/<int:numero>/tecnico/", views.ot_tecnico, name="ot_tecnico"),
     path("ot/<int:numero>/ajustes/", views.ajustar_ot, name="ajustar_ot"),

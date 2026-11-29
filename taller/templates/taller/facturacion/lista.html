@@ -1,0 +1,69 @@
+{% extends "taller/base.html" %}
+{% load static taller_extras %}
+{% block titulo %}Facturación{% endblock %}
+{% block estilos_modulo %}<link rel="stylesheet" href="{% static 'taller/facturacion.css' %}?v=1">{% endblock %}
+{% block contenido %}
+<div class="fc">
+  <header class="cabecera"><div><h1>Facturación</h1>
+    <p class="suave">OT entregadas listas para facturar, agrupadas por cliente. Un documento por cliente.</p></div>
+  </header>
+
+  <h2 class="fc-seccion">Por facturar <span class="fc-contador">{{ n_por_facturar }}</span></h2>
+  {% for grupo in grupos %}
+    <section class="tarjeta fc-grupo" aria-labelledby="fc-cliente-{{ grupo.cliente.pk }}">
+      <form method="post" action="{% url 'taller:facturacion_preparar' %}">
+        {% csrf_token %}
+        <header class="fc-grupo-cabecera">
+          <div>
+            <h3 id="fc-cliente-{{ grupo.cliente.pk }}"><a href="{% url 'taller:cliente' grupo.cliente.pk %}">{{ grupo.cliente }}</a></h3>
+            <p class="suave">{% if grupo.cliente.rut %}RUT {{ grupo.cliente.rut }}{% else %}Sin RUT{% endif %}
+              · {% if grupo.cliente.rut and grupo.cliente.giro %}Factura{% else %}Boleta{% endif %} sugerida</p>
+          </div>
+          <strong class="fc-monto">{{ grupo.neto|pesos }} <small>neto</small></strong>
+        </header>
+        <table class="fc-tabla">
+          <thead><tr><th scope="col"><span class="solo-lectores">Incluir</span></th><th scope="col">OT</th><th scope="col">Máquinas</th><th scope="col" class="fc-num">Neto</th><th scope="col" class="fc-num">Total</th></tr></thead>
+          <tbody>
+          {% for ot in grupo.ots %}
+            <tr{% if ot.borrador or ot.montos.pendientes %} class="fc-bloqueada"{% endif %}>
+              <td>{% if ot.borrador %}—{% elif ot.montos.pendientes %}!{% else %}
+                <input type="checkbox" name="ot" value="{{ ot.numero }}" id="fc-ot-{{ ot.numero }}" checked>{% endif %}</td>
+              <th scope="row"><label for="fc-ot-{{ ot.numero }}"><a href="{{ ot.get_absolute_url }}">OT {{ ot.numero }}</a></label>
+                {% if ot.borrador %}<a class="chip" href="{% url 'taller:documento_tributario' ot.borrador.pk %}">En borrador</a>{% endif %}
+                {% if ot.montos.pendientes %}<span class="chip fc-aviso">Precios por definir</span>{% endif %}</th>
+              <td>{{ ot.maquinas|default:"—" }}</td>
+              <td class="fc-num">{{ ot.montos.neto|pesos }}</td>
+              <td class="fc-num">{{ ot.montos.total|pesos }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        <button type="submit" class="btn primario">Preparar documento</button>
+      </form>
+    </section>
+  {% empty %}
+    <p class="tarjeta suave">No hay OT entregadas pendientes de facturar.</p>
+  {% endfor %}
+
+  <h2 class="fc-seccion">Documentos</h2>
+  <section class="tarjeta fc-documentos">
+    <table class="fc-tabla">
+      <thead><tr><th scope="col">Documento</th><th scope="col">Cliente</th><th scope="col">OT</th><th scope="col">Emisión</th><th scope="col">Estado</th><th scope="col" class="fc-num">Total</th></tr></thead>
+      <tbody>
+      {% for doc in documentos %}
+        <tr>
+          <th scope="row"><a href="{% url 'taller:documento_tributario' doc.pk %}">{{ doc.get_tipo_display }}{% if doc.folio %} N° {{ doc.folio }}{% endif %}</a></th>
+          <td>{{ doc.cliente }}</td>
+          <td>{% for ot in doc.ots.all %}{{ ot.numero }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+          <td>{{ doc.fecha_emision|date:"d-m-Y"|default:"—" }}</td>
+          <td><span class="chip fc-{{ doc.estado }}">{{ doc.get_estado_display }}</span></td>
+          <td class="fc-num">{{ doc.total|pesos }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="suave">Aún no hay documentos.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

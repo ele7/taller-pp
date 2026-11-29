@@ -40,6 +40,8 @@
         <span class="icon-[tabler--users] size-5" aria-hidden="true"></span>Clientes</a></li>
       <li><a class="aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:maestros' %}" {% tab_activa "maestros" "marcas" "marca_editar" "marca_eliminar" "servicios" "servicio_nuevo" "servicio_editar" "packs" "pack_nuevo" "pack_editar" "pack_eliminar" "fallas_catalogo" "falla_nueva" "falla_editar" %}>
         <span class="icon-[tabler--book-2] size-5" aria-hidden="true"></span>Catálogos</a></li>
+      <li><a class="aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:facturacion' %}" {% tab_activa "facturacion" "documento_tributario" %}>
+        <span class="icon-[tabler--file-invoice] size-5" aria-hidden="true"></span>Facturación</a></li>
       {% if request.user|puede_ver_costos %}
       <li><a class="aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary" href="{% url 'taller:rentabilidad_dashboard' %}" {% tab_activa "rentabilidad_dashboard" %}>
         <span class="icon-[tabler--chart-line] size-5" aria-hidden="true"></span>Rentabilidad</a></li>

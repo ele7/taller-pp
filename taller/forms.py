@@ -14,7 +14,7 @@ from .models import (
     CondicionIngreso,
     FallaFrecuente,
     CostoAdicionalOT,
-    FacturaOT,
+    DocumentoTributario,
     ItemOT,
     LineaOT,
     Maquina,
@@ -84,16 +84,6 @@ class AjustesOTForm(forms.ModelForm):
 
     def clean_descuento(self):
         return self.cleaned_data["descuento"] or 0
-
-
-class FacturaOTForm(forms.ModelForm):
-    class Meta:
-        model = FacturaOT
-        fields = ("numero", "fecha", "notas")
-        widgets = {
-            "fecha": forms.DateInput(attrs={"type": "date"}),
-            "notas": forms.Textarea(attrs={"rows": 2}),
-        }
 
 
 class ClienteForm(forms.Form):
@@ -594,3 +584,23 @@ CostosAdicionalesFormSet = inlineformset_factory(ItemOT, CostoAdicionalOT, form=
 
 class ConfirmarCostosForm(forms.Form):
     completos = forms.BooleanField(required=False, label="He registrado todos los costos reales de esta máquina, incluidos materiales y servicios.")
+
+
+class DocumentoTributarioForm(forms.ModelForm):
+    """Tipo y datos del receptor de un borrador."""
+
+    class Meta:
+        model = DocumentoTributario
+        fields = ("tipo", "receptor_rut", "receptor_razon_social", "receptor_giro",
+                  "receptor_direccion", "receptor_comuna", "notas")
+        widgets = {"notas": forms.Textarea(attrs={"rows": 2})}
+
+    def clean_receptor_rut(self):
+        rut = normalizar_rut(self.cleaned_data["receptor_rut"])
+        validar_rut(rut)
+        return rut
+
+
+class RegistroManualForm(forms.Form):
+    folio = forms.IntegerField(min_value=1, label="Folio")
+    fecha_emision = forms.DateField(label="Fecha de emisión", widget=forms.DateInput(attrs={"type": "date"}))

@@ -1,0 +1,79 @@
+{% extends "taller/base.html" %}
+{% load static taller_extras %}
+{% block titulo %}{{ doc }}{% endblock %}
+{% block estilos_modulo %}<link rel="stylesheet" href="{% static 'taller/facturacion.css' %}?v=1">{% endblock %}
+{% block contenido %}
+<div class="fc">
+  <p><a href="{% url 'taller:facturacion' %}">← Facturación</a></p>
+  <header class="cabecera"><div>
+    <h1>{{ doc.get_tipo_display }}{% if doc.folio %} N° {{ doc.folio }}{% endif %}</h1>
+    <p class="suave"><span class="chip fc-{{ doc.estado }}">{{ doc.get_estado_display }}</span>
+      {{ doc.cliente }} · OT {% for ot in ots %}<a href="{{ ot.get_absolute_url }}">{{ ot.numero }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+  </div></header>
+
+  <div class="fc-columnas">
+    <section class="tarjeta">
+      <h2>Detalle</h2>
+      <table class="fc-tabla">
+        <thead><tr><th scope="col">Descripción</th><th scope="col" class="fc-num">Cant.</th><th scope="col" class="fc-num">Precio</th><th scope="col" class="fc-num">Monto</th></tr></thead>
+        <tbody>
+        {% for linea in doc.detalle %}
+          {% ifchanged linea.ot linea.maquina %}<tr class="fc-subtitulo"><td colspan="4">OT {{ linea.ot }} · {{ linea.maquina }}</td></tr>{% endifchanged %}
+          <tr><td>{{ linea.nombre }}</td><td class="fc-num">{{ linea.cantidad }}</td><td class="fc-num">{{ linea.precio|pesos }}</td><td class="fc-num">{{ linea.monto|pesos }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <dl class="fc-totales">
+        {% if doc.descuento %}<div><dt>Descuento</dt><dd>−{{ doc.descuento|pesos }}</dd></div>{% endif %}
+        <div><dt>Neto</dt><dd>{{ doc.neto|pesos }}</dd></div>
+        <div><dt>IVA 19%</dt><dd>{{ doc.iva|pesos }}</dd></div>
+        <div class="fc-total"><dt>Total</dt><dd>{{ doc.total|pesos }}</dd></div>
+      </dl>
+      {% if doc.tipo == 39 %}<p class="suave">En la boleta el total se muestra con IVA incluido.</p>{% endif %}
+    </section>
+
+    <div class="fc-lateral">
+      {% if doc.es_borrador %}
+        <section class="tarjeta">
+          <h2>Tipo y receptor</h2>
+          {% if faltantes %}<p class="fc-aviso-texto">Para emitir la factura faltan: {{ faltantes|join:", " }}.</p>{% endif %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="guardar">
+            {% for campo in form %}{% include "taller/parciales/_campo.html" with campo=campo %}{% endfor %}
+            <button type="submit" class="btn">Guardar datos</button>
+          </form>
+        </section>
+        <section class="tarjeta">
+          <h2>Registrar emisión</h2>
+          <p class="suave">Mientras la conexión directa con el SII no esté lista, emite el documento en el facturador del SII con estos montos y registra aquí el folio. Las OT quedarán facturadas.</p>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="registrar">
+            {% include "taller/parciales/_campo.html" with campo=registro.folio %}
+            {% include "taller/parciales/_campo.html" with campo=registro.fecha_emision %}
+            <button type="submit" class="btn primario"{% if faltantes %} disabled{% endif %}>Registrar folio</button>
+          </form>
+          <form method="post" class="fc-descartar">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="descartar">
+            <button type="submit" class="btn">Descartar borrador</button>
+          </form>
+        </section>
+      {% else %}
+        <section class="tarjeta">
+          <h2>Receptor</h2>
+          <dl class="fc-datos">
+            <div><dt>RUT</dt><dd>{{ doc.receptor_rut|default:"—" }}</dd></div>
+            <div><dt>Razón social</dt><dd>{{ doc.receptor_razon_social|default:"—" }}</dd></div>
+            <div><dt>Giro</dt><dd>{{ doc.receptor_giro|default:"—" }}</dd></div>
+            <div><dt>Dirección</dt><dd>{{ doc.receptor_direccion|default:"—" }}{% if doc.receptor_comuna %}, {{ doc.receptor_comuna }}{% endif %}</dd></div>
+            <div><dt>Emisión</dt><dd>{{ doc.fecha_emision|date:"d-m-Y" }}</dd></div>
+          </dl>
+          {% if doc.notas %}<p>{{ doc.notas|linebreaksbr }}</p>{% endif %}
+        </section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

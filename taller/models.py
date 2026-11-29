@@ -73,6 +73,9 @@ class Cliente(models.Model):
     correo = models.EmailField(blank=True)
     direccion = models.CharField(max_length=200, blank=True)
     comuna = models.CharField(max_length=80, blank=True)
+    # Datos para factura (opcionales: los clientes con boleta no los necesitan).
+    razon_social = models.CharField("Razón social", max_length=100, blank=True)
+    giro = models.CharField(max_length=40, blank=True)
     creado = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -774,3 +777,4 @@ class FacturaOT(models.Model):
 
 
 from .models_evento_estado import EventoEstado  # noqa: E402,F401
+from .models_facturacion import DocumentoTributario, EstadoDTE, TipoDTE  # noqa: E402,F401
